@@ -75,7 +75,7 @@
                         <x-icon name="file-xls" class="size-5 text-brand-600" />
                         Import / export Excel
                     </h2>
-                    <a href="{{ route('checklist.template') }}" class="btn btn-sm btn-secondary">
+                    <a href="{{ route('audit.checklist.template') }}" class="btn btn-sm btn-secondary">
                         <x-icon name="download-simple" class="size-4" />
                         Template
                     </a>
@@ -97,7 +97,7 @@
 
                 <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                     <p class="text-xs font-semibold text-slate-600">Export daftar item departemen ini</p>
-                    <a href="{{ route('audits.checklist.export', [$audit, $department]) }}" class="btn btn-sm btn-secondary">
+                    <a href="{{ route('audit.audits.checklist.export', [$audit, $department]) }}" class="btn btn-sm btn-secondary">
                         <x-icon name="file-xls" class="size-4 text-emerald-700" />
                         Export Excel
                     </a>

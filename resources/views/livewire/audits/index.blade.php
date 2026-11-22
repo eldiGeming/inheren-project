@@ -59,7 +59,7 @@
                         @foreach ($audits as $audit)
                             <tr wire:key="audit-{{ $audit->id }}" class="transition hover:bg-slate-50">
                                 <td>
-                                    <a href="{{ route('audits.identity', $audit) }}" wire:navigate class="font-bold text-brand-900 hover:underline">{{ $audit->company->name }}</a>
+                                    <a href="{{ route('audit.audits.identity', $audit) }}" wire:navigate class="font-bold text-brand-900 hover:underline">{{ $audit->company->name }}</a>
                                     <p class="text-xs text-slate-600">Diubah {{ $audit->updated_at->diffForHumans() }}</p>
                                 </td>
                                 <td class="text-slate-700">{{ $audit->audit_number ?: '-' }}</td>
@@ -73,7 +73,7 @@
                                 <td class="text-center"><x-compliance :value="$audit->compliance()" :empty="$audit->items_total === 0" /></td>
                                 <td>
                                     <div class="flex justify-end gap-1">
-                                        <a href="{{ route('audits.identity', $audit) }}" wire:navigate class="btn btn-sm btn-secondary group">
+                                        <a href="{{ route('audit.audits.identity', $audit) }}" wire:navigate class="btn btn-sm btn-secondary group">
                                             Buka
                                             <x-icon name="arrow-right" class="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                                         </a>
@@ -96,7 +96,7 @@
                     <li wire:key="audit-m-{{ $audit->id }}" class="p-4">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <a href="{{ route('audits.identity', $audit) }}" wire:navigate class="font-bold text-brand-900">{{ $audit->company->name }}</a>
+                                <a href="{{ route('audit.audits.identity', $audit) }}" wire:navigate class="font-bold text-brand-900">{{ $audit->company->name }}</a>
                                 <p class="mt-0.5 text-sm text-slate-600">{{ $audit->audit_number ?: 'Tanpa no. audit' }}, {{ $audit->audit_date?->translatedFormat('d M Y') ?? 'tanpa tanggal' }}</p>
                                 @if ($isAdmin) <p class="text-sm text-slate-600">{{ $audit->user?->name ?? 'Akun dihapus' }}</p> @endif
                             </div>
@@ -108,7 +108,7 @@
                             <div class="rounded-lg bg-slate-50 py-2"><dt class="text-slate-600">CAR</dt><dd @class(['font-bold tabular-nums', 'text-red-700' => $audit->items_findings > 0])>{{ $audit->items_findings }}</dd></div>
                         </dl>
                         <div class="mt-3 flex gap-2">
-                            <a href="{{ route('audits.identity', $audit) }}" wire:navigate class="btn btn-sm btn-secondary flex-1">Buka audit</a>
+                            <a href="{{ route('audit.audits.identity', $audit) }}" wire:navigate class="btn btn-sm btn-secondary flex-1">Buka audit</a>
                             <button type="button" wire:click="deleteAudit({{ $audit->id }})"
                                     wire:confirm="Hapus audit {{ $audit->company->name }} ({{ $audit->displayTitle() }}) beserta seluruh checklist dan CAR-nya?"
                                     class="btn btn-sm btn-icon btn-secondary" aria-label="Hapus audit {{ $audit->company->name }}">
@@ -125,7 +125,7 @@
         @endif
     </div>
 
-    <x-modal show="showCreateModal" title="Audit baru" icon="clipboard-text">
+    <x-audit.modal show="showCreateModal" title="Audit baru" icon="clipboard-text">
         <form wire:submit="createAudit" id="create-audit-form" class="space-y-4">
             <div>
                 <label for="new-company" class="field-label">Client / perusahaan <span class="text-red-600">*</span></label>
@@ -158,5 +158,5 @@
                 <x-icon name="arrow-right" class="size-4" />
             </button>
         </x-slot:footer>
-    </x-modal>
+    </x-audit.modal>
 </div>

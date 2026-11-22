@@ -11,7 +11,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('layouts::guest')]
+#[Layout('audit.layouts.guest')]
 #[Title('Login')]
 class Login extends Component
 {
@@ -45,7 +45,7 @@ class Login extends Component
 
         $credentials = [$field => trim($this->login), 'password' => $this->password, 'is_active' => true];
 
-        if (! Auth::attempt($credentials, $this->remember)) {
+        if (! Auth::guard('audit')->attempt($credentials, $this->remember)) {
             RateLimiter::hit($throttleKey);
 
             throw ValidationException::withMessages([
@@ -56,7 +56,19 @@ class Login extends Component
         RateLimiter::clear($throttleKey);
         session()->regenerate();
 
-        $this->redirectIntended(route('home'));
+        $this->redirect($this->intendedAuditUrl());
+    }
+
+    /**
+     * The page the auditor tried to open before logging in. The session is shared with the certification
+     * app, so an intended URL outside /audit-internal is ignored instead of sending the auditor there.
+     */
+    private function intendedAuditUrl(): string
+    {
+        $home = route('audit.home');
+        $intended = session()->pull('url.intended');
+
+        return is_string($intended) && str_starts_with($intended, $home) ? $intended : $home;
     }
 
     /**

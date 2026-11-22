@@ -3,7 +3,7 @@
         <x-slot:actions>
             <div class="flex items-center gap-3">
                 <x-audit.saving />
-                <a href="{{ route('audits.pdf.conclusion', $audit) }}" target="_blank" class="btn btn-primary">
+                <a href="{{ route('audit.audits.pdf.conclusion', $audit) }}" target="_blank" class="btn btn-primary">
                     <x-icon name="printer" class="size-4" />
                     Export PDF kesimpulan
                 </a>

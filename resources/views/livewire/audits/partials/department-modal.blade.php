@@ -1,4 +1,4 @@
-<x-modal show="showDepartmentModal" title="Departemen baru" icon="buildings">
+<x-audit.modal show="showDepartmentModal" title="Departemen baru" icon="buildings">
     <form wire:submit="createDepartment" id="department-form" class="space-y-4">
         <div>
             <label for="new-dept-name" class="field-label">Nama departemen <span class="text-red-600">*</span></label>
@@ -26,4 +26,4 @@
             Buat departemen
         </button>
     </x-slot:footer>
-</x-modal>
+</x-audit.modal>

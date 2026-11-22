@@ -3,18 +3,18 @@
 
     $links = $user->isAdmin()
         ? [
-            ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'gauge', 'label' => 'Dashboard'],
-            ['route' => 'audits.index', 'match' => 'audits.*', 'icon' => 'clipboard-text', 'label' => 'Semua Audit'],
-            ['route' => 'admin.auditors', 'match' => 'admin.auditors', 'icon' => 'users', 'label' => 'Akun Auditor'],
-            ['route' => 'admin.cars', 'match' => 'admin.cars', 'icon' => 'files', 'label' => 'Dokumen CAR per PT'],
+            ['route' => 'audit.admin.dashboard', 'match' => 'audit.admin.dashboard', 'icon' => 'gauge', 'label' => 'Dashboard'],
+            ['route' => 'audit.audits.index', 'match' => 'audit.audits.*', 'icon' => 'clipboard-text', 'label' => 'Semua Audit'],
+            ['route' => 'audit.admin.auditors', 'match' => 'audit.admin.auditors', 'icon' => 'users', 'label' => 'Akun Auditor'],
+            ['route' => 'audit.admin.cars', 'match' => 'audit.admin.cars', 'icon' => 'files', 'label' => 'Dokumen CAR per PT'],
         ]
         : [
-            ['route' => 'audits.index', 'match' => 'audits.*', 'icon' => 'clipboard-text', 'label' => 'Daftar Audit'],
+            ['route' => 'audit.audits.index', 'match' => 'audit.audits.*', 'icon' => 'clipboard-text', 'label' => 'Daftar Audit'],
         ];
 @endphp
 
 <div class="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-brand-800 px-5">
-    <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-3">
+    <a href="{{ route('audit.home') }}" wire:navigate class="flex items-center gap-3">
         <span class="grid size-9 place-items-center rounded-lg bg-white text-brand-900">
             <x-icon name="shield-check-fill" class="size-5" />
         </span>
@@ -53,7 +53,7 @@
             <p class="text-xs break-words text-brand-200">{{ $user->role->label() }} · {{ $user->username }}</p>
         </div>
     </div>
-    <form method="POST" action="{{ route('logout') }}" class="mt-3">
+    <form method="POST" action="{{ route('audit.logout') }}" class="mt-3">
         @csrf
         <button type="submit" class="btn btn-sm w-full bg-brand-800 text-brand-100 hover:bg-red-700 hover:text-white">
             <x-icon name="sign-out" class="size-4" />

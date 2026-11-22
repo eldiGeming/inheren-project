@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\AuditInternal;
 
 use App\Enums\CheckResult;
 use App\Enums\FindingSeverity;
@@ -15,9 +15,8 @@ use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\TestCase;
 
-class ChecklistEditingTest extends TestCase
+class ChecklistEditingTest extends AuditInternalTestCase
 {
     use RefreshDatabase;
 

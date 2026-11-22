@@ -4,7 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserRole;
-use Database\Factories\UserFactory;
+use Database\Factories\AuditUserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,11 +13,15 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
+/**
+ * Admin or auditor account of the internal audit module (table audit_users, guard "audit").
+ * Certification app accounts are App\Models\User in the `users` table and cannot log in here.
+ */
 #[Fillable(['name', 'username', 'email', 'password', 'issued_password', 'role', 'team', 'is_active'])]
 #[Hidden(['password', 'issued_password', 'remember_token'])]
-class User extends Authenticatable
+class AuditUser extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
+    /** @use HasFactory<AuditUserFactory> */
     use HasFactory, Notifiable;
 
     /**
@@ -42,7 +46,7 @@ class User extends Authenticatable
      */
     public function audits(): HasMany
     {
-        return $this->hasMany(Audit::class);
+        return $this->hasMany(Audit::class, 'user_id');
     }
 
     public function isAdmin(): bool

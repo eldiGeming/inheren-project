@@ -4,8 +4,8 @@ namespace App\Livewire\Admin;
 
 use App\Enums\CheckResult;
 use App\Models\Audit;
+use App\Models\AuditCompany;
 use App\Models\ChecklistItem;
-use App\Models\Company;
 use App\Support\AuditReport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
@@ -68,7 +68,7 @@ class CorrectiveActionRegister extends Component
 
         return view('livewire.admin.corrective-action-register', [
             'groups' => $groups,
-            'companies' => Company::query()->whereHas('audits')->orderBy('name')->get(['id', 'name']),
+            'companies' => AuditCompany::query()->whereHas('audits')->orderBy('name')->get(['id', 'name']),
             'viewing' => $viewing,
         ]);
     }

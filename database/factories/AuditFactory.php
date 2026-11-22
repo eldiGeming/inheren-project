@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Audit;
-use App\Models\Company;
-use App\Models\User;
+use App\Models\AuditCompany;
+use App\Models\AuditUser;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,8 +20,8 @@ class AuditFactory extends Factory
     public function definition(): array
     {
         return [
-            'company_id' => Company::factory(),
-            'user_id' => User::factory(),
+            'company_id' => AuditCompany::factory(),
+            'user_id' => AuditUser::factory(),
             'audit_number' => sprintf('AUD-INT/%s/%03d', now()->year, fake()->unique()->numberBetween(1, 999)),
             'audit_date' => fake()->dateTimeBetween('-3 months', 'now'),
             'objective' => 'Memverifikasi kesesuaian penerapan sistem manajemen mutu dan SOP operasional.',

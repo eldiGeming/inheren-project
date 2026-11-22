@@ -22,11 +22,11 @@ class EnsureUserIsActive
         $user = $request->user();
 
         if ($user !== null && ! $user->is_active) {
-            Auth::guard('web')->logout();
+            Auth::guard('audit')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->with('status', 'Akun Anda dinonaktifkan. Hubungi administrator.');
+            return redirect()->route('audit.login')->with('status', 'Akun Anda dinonaktifkan. Hubungi administrator.');
         }
 
         return $next($request);

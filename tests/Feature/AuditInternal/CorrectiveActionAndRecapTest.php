@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\AuditInternal;
 
 use App\Enums\CarStatus;
 use App\Livewire\Audits\Conclusion;
@@ -14,9 +14,8 @@ use App\Models\RecapEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\TestCase;
 
-class CorrectiveActionAndRecapTest extends TestCase
+class CorrectiveActionAndRecapTest extends AuditInternalTestCase
 {
     use RefreshDatabase;
 

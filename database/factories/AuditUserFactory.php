@@ -3,15 +3,15 @@
 namespace Database\Factories;
 
 use App\Enums\UserRole;
-use App\Models\User;
+use App\Models\AuditUser;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * @extends Factory<User>
+ * @extends Factory<AuditUser>
  */
-class UserFactory extends Factory
+class AuditUserFactory extends Factory
 {
     /**
      * The current password being used by the factory.

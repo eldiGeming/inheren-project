@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\AuditInternal;
 
 use App\Enums\FindingSeverity;
 use App\Models\Audit;
@@ -10,9 +10,8 @@ use App\Models\RecapEntry;
 use App\Support\AuditReport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\TestCase;
 
-class AuditReportTest extends TestCase
+class AuditReportTest extends AuditInternalTestCase
 {
     use RefreshDatabase;
 

@@ -1,29 +1,28 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\AuditInternal;
 
 use App\Livewire\Audits\AuditIndex;
 use App\Livewire\Audits\Identity;
 use App\Models\Audit;
+use App\Models\AuditCompany;
 use App\Models\AuditDepartment;
-use App\Models\Company;
-use App\Models\User;
+use App\Models\AuditUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\TestCase;
 
-class AuditIdentityTest extends TestCase
+class AuditIdentityTest extends AuditInternalTestCase
 {
     use RefreshDatabase;
 
     #[Test]
     public function an_auditor_creates_an_audit_for_an_existing_company(): void
     {
-        $auditor = User::factory()->create();
-        $company = Company::factory()->create(['name' => 'PT Sinar Logistik Andalan']);
+        $auditor = AuditUser::factory()->create();
+        $company = AuditCompany::factory()->create(['name' => 'PT Sinar Logistik Andalan']);
 
         Livewire::actingAs($auditor)
             ->test(AuditIndex::class)
@@ -41,7 +40,7 @@ class AuditIdentityTest extends TestCase
     #[Test]
     public function the_company_name_is_required_when_creating_an_audit(): void
     {
-        Livewire::actingAs(User::factory()->create())
+        Livewire::actingAs(AuditUser::factory()->create())
             ->test(AuditIndex::class)
             ->call('createAudit')
             ->assertHasErrors('companyName');
@@ -58,14 +57,14 @@ class AuditIdentityTest extends TestCase
             ->set('companyName', 'PT Nama Baru');
 
         $this->assertSame($companyId, $audit->fresh()->company_id);
-        $this->assertSame('PT Nama Baru', Company::find($companyId)->name);
+        $this->assertSame('PT Nama Baru', AuditCompany::find($companyId)->name);
     }
 
     #[Test]
     public function renaming_a_shared_company_moves_only_this_audit(): void
     {
         $audit = Audit::factory()->create();
-        $sibling = Audit::factory()->for($audit->company)->create();
+        $sibling = Audit::factory()->for($audit->company, 'company')->create();
         $original = $audit->company->name;
 
         Livewire::actingAs($audit->user)
@@ -81,8 +80,8 @@ class AuditIdentityTest extends TestCase
     {
         $audit = Audit::factory()->create();
         $orphan = $audit->company;
-        $existing = Company::factory()->create(['name' => 'PT Sudah Ada']);
-        Audit::factory()->for($existing)->create();
+        $existing = AuditCompany::factory()->create(['name' => 'PT Sudah Ada']);
+        Audit::factory()->for($existing, 'company')->create();
 
         Livewire::actingAs($audit->user)
             ->test(Identity::class, ['audit' => $audit])
@@ -114,7 +113,7 @@ class AuditIdentityTest extends TestCase
     #[Test]
     public function a_png_logo_is_stored_and_replaces_the_previous_file(): void
     {
-        Storage::fake('public');
+        Storage::fake('audit');
         $audit = Audit::factory()->create();
 
         $component = Livewire::actingAs($audit->user)->test(Identity::class, ['audit' => $audit])
@@ -124,14 +123,14 @@ class AuditIdentityTest extends TestCase
         $component->set('logo', UploadedFile::fake()->image('logo-baru.png'));
         $newPath = $audit->company->fresh()->logo_path;
 
-        Storage::disk('public')->assertMissing($oldPath);
-        Storage::disk('public')->assertExists($newPath);
+        Storage::disk('audit')->assertMissing($oldPath);
+        Storage::disk('audit')->assertExists($newPath);
     }
 
     #[Test]
     public function svg_logos_are_rejected(): void
     {
-        Storage::fake('public');
+        Storage::fake('audit');
         $audit = Audit::factory()->create();
 
         Livewire::actingAs($audit->user)
@@ -176,7 +175,7 @@ class AuditIdentityTest extends TestCase
     {
         $audit = Audit::factory()->create();
 
-        Livewire::actingAs(User::factory()->create())->test(AuditIndex::class)->call('deleteAudit', $audit->id)->assertNotFound();
+        Livewire::actingAs(AuditUser::factory()->create())->test(AuditIndex::class)->call('deleteAudit', $audit->id)->assertNotFound();
 
         $this->assertModelExists($audit);
     }

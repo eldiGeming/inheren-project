@@ -23,7 +23,7 @@
             <section class="card p-5 sm:p-6" aria-labelledby="progress-title">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 id="progress-title" class="text-base font-bold text-brand-900">Status tindak lanjut CAR</h2>
-                    <a href="{{ route('admin.cars') }}" wire:navigate class="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+                    <a href="{{ route('audit.admin.cars') }}" wire:navigate class="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
                         Dokumen CAR per PT <x-icon name="arrow-right" class="size-4" />
                     </a>
                 </div>
@@ -90,7 +90,7 @@
                                 $action = $finding['action'];
                             @endphp
                             <li wire:key="follow-{{ $finding['item']->id }}">
-                                <a href="{{ route('audits.car', $finding['audit']) }}#{{ Str::lower($finding['number']) }}" wire:navigate
+                                <a href="{{ route('audit.audits.car', $finding['audit']) }}#{{ Str::lower($finding['number']) }}" wire:navigate
                                    class="flex items-start gap-4 px-5 py-3.5 transition-colors hover:bg-slate-50">
                                     <span class="min-w-0 flex-1">
                                         <span class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
@@ -121,7 +121,7 @@
                         <h2 id="workload-title" class="text-base font-bold text-brand-900">Beban kerja auditor</h2>
                         <p class="mt-0.5 text-sm text-slate-600">Yang paling banyak CAR lewat target di atas.</p>
                     </div>
-                    <a href="{{ route('admin.auditors') }}" wire:navigate class="btn btn-sm btn-secondary shrink-0">Akun auditor</a>
+                    <a href="{{ route('audit.admin.auditors') }}" wire:navigate class="btn btn-sm btn-secondary shrink-0">Akun auditor</a>
                 </div>
                 @if ($workload->isEmpty())
                     <x-empty-state icon="users" title="Belum ada akun auditor" />
@@ -185,7 +185,7 @@
                                     <p class="text-xs text-slate-600">{{ $audit->audit_number ?: 'Tanpa no. audit' }}, {{ $audit->items_findings }} CAR, {{ $audit->user?->name ?? 'akun dihapus' }}</p>
                                 </div>
                                 <x-compliance :value="$audit->compliance()" class="col-start-2 row-start-2 -ml-2 justify-self-start sm:col-start-3 sm:row-start-1 sm:ml-0" />
-                                <a href="{{ route('audits.recap', $audit) }}" wire:navigate class="btn btn-sm btn-icon btn-ghost col-start-3 row-span-2 row-start-1 sm:col-start-4 sm:row-span-1" aria-label="Buka rekap {{ $audit->company->name }}">
+                                <a href="{{ route('audit.audits.recap', $audit) }}" wire:navigate class="btn btn-sm btn-icon btn-ghost col-start-3 row-span-2 row-start-1 sm:col-start-4 sm:row-span-1" aria-label="Buka rekap {{ $audit->company->name }}">
                                     <x-icon name="caret-right" class="size-4" />
                                 </a>
                             </li>
@@ -212,7 +212,7 @@
                                 <dt class="text-brand-200">CAR</dt><dd class="font-bold tabular-nums">{{ $best->items_findings }}</dd>
                             </dl>
                         </div>
-                        <a href="{{ route('audits.conclusion', $best) }}" wire:navigate class="btn btn-sm mt-5 bg-white text-brand-900 hover:bg-slate-100">
+                        <a href="{{ route('audit.audits.conclusion', $best) }}" wire:navigate class="btn btn-sm mt-5 bg-white text-brand-900 hover:bg-slate-100">
                             Lihat kesimpulan audit
                             <x-icon name="arrow-right" class="size-4" />
                         </a>
@@ -251,7 +251,7 @@
     <section class="card mt-5" aria-labelledby="recent-title">
         <div class="flex items-center justify-between gap-3 border-b border-slate-200 p-5">
             <h2 id="recent-title" class="text-base font-bold text-brand-900">Audit terbaru diperbarui</h2>
-            <a href="{{ route('audits.index') }}" wire:navigate class="btn btn-sm btn-secondary">Semua audit</a>
+            <a href="{{ route('audit.audits.index') }}" wire:navigate class="btn btn-sm btn-secondary">Semua audit</a>
         </div>
         @if ($recentAudits->isEmpty())
             <x-empty-state icon="folder-open" title="Belum ada audit" />
@@ -270,7 +270,7 @@
                                 <td>{{ $audit->user?->name ?? 'Akun dihapus' }}</td>
                                 <td class="text-center font-bold tabular-nums {{ $audit->items_findings > 0 ? 'text-red-700' : 'text-slate-500' }}">{{ $audit->items_findings }}</td>
                                 <td class="text-center"><x-compliance :value="$audit->compliance()" :empty="$audit->items_total === 0" /></td>
-                                <td class="text-right"><a href="{{ route('audits.identity', $audit) }}" wire:navigate class="btn btn-sm btn-secondary">Buka</a></td>
+                                <td class="text-right"><a href="{{ route('audit.audits.identity', $audit) }}" wire:navigate class="btn btn-sm btn-secondary">Buka</a></td>
                             </tr>
                         @endforeach
                     </tbody>

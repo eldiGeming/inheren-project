@@ -3,7 +3,7 @@
 namespace App\Livewire\Audits;
 
 use App\Models\Audit;
-use App\Models\Company;
+use App\Models\AuditCompany;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 use Livewire\Attributes\Title;
@@ -62,7 +62,7 @@ class AuditIndex extends Component
 
         session()->flash('toast', ['message' => 'Audit baru dibuat. Lengkapi identitas audit.', 'type' => 'success']);
 
-        $this->redirectRoute('audits.identity', $audit, navigate: true);
+        $this->redirectRoute('audit.audits.identity', $audit, navigate: true);
     }
 
     public function deleteAudit(int $auditId): void
@@ -102,7 +102,7 @@ class AuditIndex extends Component
         return view('livewire.audits.index', [
             'audits' => $audits,
             'isAdmin' => $user->isAdmin(),
-            'companySuggestions' => Company::suggestionsFor(auth()->user()),
+            'companySuggestions' => AuditCompany::suggestionsFor(auth()->user()),
         ]);
     }
 }

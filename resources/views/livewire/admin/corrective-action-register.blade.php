@@ -31,7 +31,7 @@
                     <div wire:key="audit-{{ $entry['audit']->id }}">
                         <div class="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 text-sm">
                             <p class="font-semibold text-slate-700">No. audit {{ $entry['audit']->audit_number ?: '-' }}, {{ $entry['audit']->audit_date?->translatedFormat('d M Y') ?? 'tanpa tanggal' }}</p>
-                            <a href="{{ route('audits.car', $entry['audit']) }}" wire:navigate class="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+                            <a href="{{ route('audit.audits.car', $entry['audit']) }}" wire:navigate class="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
                                 Buka halaman CAR <x-icon name="arrow-square-out" class="size-4" />
                             </a>
                         </div>
@@ -65,7 +65,7 @@
         @endforelse
     </div>
 
-    <x-modal show="showDetail" :title="$viewing ? $viewing['audit']->company->name.', '.$viewing['number'] : 'Detail CAR'" icon="file-text" max-width="max-w-3xl">
+    <x-audit.modal show="showDetail" :title="$viewing ? $viewing['audit']->company->name.', '.$viewing['number'] : 'Detail CAR'" icon="file-text" max-width="max-w-3xl">
         @if ($viewing)
             @include('partials.car-summary', ['finding' => $viewing])
             <p class="mt-3 text-xs text-slate-600">Mode pratinjau admin (read-only). Perubahan isi CAR dilakukan oleh auditor di halaman CAR.</p>
@@ -73,8 +73,8 @@
         <x-slot:footer>
             <button type="button" x-on:click="$wire.showDetail = false" class="btn btn-secondary">Tutup</button>
             @if ($viewing)
-                <a href="{{ route('audits.pdf.car', $viewing['audit']) }}" target="_blank" class="btn btn-primary"><x-icon name="file-pdf" class="size-4" />PDF CAR audit ini</a>
+                <a href="{{ route('audit.audits.pdf.car', $viewing['audit']) }}" target="_blank" class="btn btn-primary"><x-icon name="file-pdf" class="size-4" />PDF CAR audit ini</a>
             @endif
         </x-slot:footer>
-    </x-modal>
+    </x-audit.modal>
 </div>

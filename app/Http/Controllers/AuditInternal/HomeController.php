@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\AuditInternal;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -13,7 +14,7 @@ class HomeController extends Controller
     public function __invoke(Request $request): RedirectResponse
     {
         return $request->user()->isAdmin()
-            ? redirect()->route('admin.dashboard')
-            : redirect()->route('audits.index');
+            ? redirect()->route('audit.admin.dashboard')
+            : redirect()->route('audit.audits.index');
     }
 }

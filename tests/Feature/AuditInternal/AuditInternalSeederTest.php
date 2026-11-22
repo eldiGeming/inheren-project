@@ -1,27 +1,26 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\AuditInternal;
 
 use App\Enums\UserRole;
 use App\Models\Audit;
-use App\Models\User;
-use Database\Seeders\DatabaseSeeder;
+use App\Models\AuditUser;
+use Database\Seeders\AuditInternalSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\TestCase;
 
-class DatabaseSeederTest extends TestCase
+class AuditInternalSeederTest extends AuditInternalTestCase
 {
     use RefreshDatabase;
 
     #[Test]
     public function local_seeding_creates_the_demo_accounts_and_sample_audits(): void
     {
-        $this->seed(DatabaseSeeder::class);
+        $this->seed(AuditInternalSeeder::class);
 
-        $this->assertTrue(Hash::check('admin123', User::query()->where('username', 'admin')->sole()->password));
-        $this->assertSame(UserRole::Auditor, User::query()->where('username', 'auditor')->sole()->role);
+        $this->assertTrue(Hash::check('admin123', AuditUser::query()->where('username', 'admin')->sole()->password));
+        $this->assertSame(UserRole::Auditor, AuditUser::query()->where('username', 'auditor')->sole()->role);
         $this->assertSame(2, Audit::query()->count());
     }
 
@@ -30,9 +29,9 @@ class DatabaseSeederTest extends TestCase
     {
         $this->app->detectEnvironment(fn (): string => 'production');
 
-        $this->artisan('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true])->assertSuccessful();
+        $this->artisan('db:seed', ['--class' => AuditInternalSeeder::class, '--force' => true])->assertSuccessful();
 
-        $admin = User::query()->sole();
+        $admin = AuditUser::query()->sole();
         $this->assertSame('admin', $admin->username);
         $this->assertSame(UserRole::Admin, $admin->role);
         $this->assertFalse(Hash::check('admin123', $admin->password));

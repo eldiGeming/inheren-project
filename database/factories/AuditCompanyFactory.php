@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\Company;
+use App\Models\AuditCompany;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Company>
+ * @extends Factory<AuditCompany>
  */
-class CompanyFactory extends Factory
+class AuditCompanyFactory extends Factory
 {
     /**
      * Define the model's default state.

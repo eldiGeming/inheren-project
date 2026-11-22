@@ -6,7 +6,7 @@ use App\Enums\CarProgress;
 use App\Enums\FindingSeverity;
 use App\Enums\UserRole;
 use App\Models\Audit;
-use App\Models\User;
+use App\Models\AuditUser;
 use App\Support\AuditReport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -42,7 +42,7 @@ class Dashboard extends Component
             ->values();
 
         $findings = $this->findings($audits, $today);
-        $auditors = User::query()->where('role', UserRole::Auditor)->orderBy('name')->get();
+        $auditors = AuditUser::query()->where('role', UserRole::Auditor)->orderBy('name')->get();
         $closedCount = $findings->where('progress', CarProgress::Closed)->count();
 
         return view('livewire.admin.dashboard', [
@@ -115,7 +115,7 @@ class Dashboard extends Component
     /**
      * Per auditor: audits owned, open and overdue CARs, last time one of their audits changed.
      *
-     * @param  Collection<int, User>  $auditors
+     * @param  Collection<int, AuditUser>  $auditors
      * @param  Collection<int, Audit>  $audits
      * @param  Collection<int, array<string, mixed>>  $findings
      * @return Collection<int, array<string, mixed>>
@@ -123,7 +123,7 @@ class Dashboard extends Component
     private function workload(Collection $auditors, Collection $audits, Collection $findings): Collection
     {
         return $auditors
-            ->map(function (User $auditor) use ($audits, $findings): array {
+            ->map(function (AuditUser $auditor) use ($audits, $findings): array {
                 $owned = $audits->where('user_id', $auditor->id);
                 $theirFindings = $findings->filter(fn (array $finding): bool => $finding['audit']->user_id === $auditor->id);
 

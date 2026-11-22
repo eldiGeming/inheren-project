@@ -6,8 +6,8 @@ use App\Enums\CarStatus;
 use App\Enums\CheckResult;
 use App\Enums\FindingSeverity;
 use App\Models\Audit;
-use App\Models\Company;
-use App\Models\User;
+use App\Models\AuditCompany;
+use App\Models\AuditUser;
 use Illuminate\Database\Seeder;
 
 /**
@@ -17,7 +17,7 @@ class DemoAuditSeeder extends Seeder
 {
     public function run(): void
     {
-        $auditor = User::query()->where('username', 'auditor')->firstOrFail();
+        $auditor = AuditUser::query()->where('username', 'auditor')->firstOrFail();
 
         $this->seedAudit($auditor, 'PT Nusantara Manufaktur Sejahtera', 'AUD-INT/2026/014', '2026-11-19', [
             [
@@ -59,9 +59,9 @@ class DemoAuditSeeder extends Seeder
     /**
      * @param  list<array{name: string, auditee: string, criteria: list<string>, items: list<array{0: string, 1: ?string, 2: ?CheckResult, 3: ?FindingSeverity}>}>  $departments
      */
-    private function seedAudit(User $auditor, string $companyName, string $number, string $date, array $departments, bool $withCar): void
+    private function seedAudit(AuditUser $auditor, string $companyName, string $number, string $date, array $departments, bool $withCar): void
     {
-        $company = Company::query()->firstOrCreate(['name' => $companyName]);
+        $company = AuditCompany::query()->firstOrCreate(['name' => $companyName]);
 
         $audit = Audit::query()->updateOrCreate(
             ['company_id' => $company->id, 'audit_number' => $number],

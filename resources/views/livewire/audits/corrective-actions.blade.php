@@ -17,7 +17,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-slate-600">Setiap item Tidak Sesuai (Major, Minor, Observasi) otomatis menjadi satu lembar CAR. Seluruh lembar diekspor menjadi satu file PDF dokumen tindakan korektif.</p>
             </div>
             @if ($findings->isNotEmpty())
-                <a href="{{ route('audits.pdf.car', $audit) }}" target="_blank" class="btn btn-primary shrink-0">
+                <a href="{{ route('audit.audits.pdf.car', $audit) }}" target="_blank" class="btn btn-primary shrink-0">
                     <x-icon name="file-pdf" class="size-4" />
                     Export PDF semua CAR
                 </a>
@@ -47,7 +47,7 @@
         <x-empty-state icon="check-circle" title="Belum ada temuan Tidak Sesuai" class="card mt-5">
             Tandai item pemeriksaan sebagai Tidak Sesuai (Major, Minor, atau Observasi) di Checklist Audit atau Daftar Periksa untuk menerbitkan CAR.
             <x-slot:actions>
-                <a href="{{ route('audits.inspection', $audit) }}" wire:navigate class="btn btn-primary">Buka Daftar Periksa</a>
+                <a href="{{ route('audit.audits.inspection', $audit) }}" wire:navigate class="btn btn-primary">Buka Daftar Periksa</a>
             </x-slot:actions>
         </x-empty-state>
     @endif
@@ -90,7 +90,7 @@
                         <span class="font-semibold text-slate-700">{{ $department->displayName() }}</span>
                         <x-severity :severity="$finding['severity']" />
                     </p>
-                    <a href="{{ route('audits.pdf.car.item', [$audit, $item]) }}" target="_blank" class="btn btn-sm btn-secondary">
+                    <a href="{{ route('audit.audits.pdf.car.item', [$audit, $item]) }}" target="_blank" class="btn btn-sm btn-secondary">
                         <x-icon name="file-pdf" class="size-4" />
                         PDF {{ $finding['number'] }}
                     </a>

@@ -1,20 +1,19 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\AuditInternal;
 
 use App\Livewire\Audits\Checklist;
 use App\Livewire\Audits\CorrectiveActions;
 use App\Models\Audit;
 use App\Models\AuditDepartment;
+use App\Models\AuditUser;
 use App\Models\ChecklistItem;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\TestCase;
 
-class AuditAccessTest extends TestCase
+class AuditAccessTest extends AuditInternalTestCase
 {
     use RefreshDatabase;
 
@@ -24,15 +23,15 @@ class AuditAccessTest extends TestCase
     public static function stepRoutes(): array
     {
         return [
-            'identitas' => ['audits.identity'],
-            'checklist' => ['audits.checklist'],
-            'daftar periksa' => ['audits.inspection'],
-            'car' => ['audits.car'],
-            'rekap' => ['audits.recap'],
-            'kesimpulan' => ['audits.conclusion'],
-            'pdf car' => ['audits.pdf.car'],
-            'pdf rekap' => ['audits.pdf.recap'],
-            'pdf kesimpulan' => ['audits.pdf.conclusion'],
+            'identitas' => ['audit.audits.identity'],
+            'checklist' => ['audit.audits.checklist'],
+            'daftar periksa' => ['audit.audits.inspection'],
+            'car' => ['audit.audits.car'],
+            'rekap' => ['audit.audits.recap'],
+            'kesimpulan' => ['audit.audits.conclusion'],
+            'pdf car' => ['audit.audits.pdf.car'],
+            'pdf rekap' => ['audit.audits.pdf.recap'],
+            'pdf kesimpulan' => ['audit.audits.pdf.conclusion'],
         ];
     }
 
@@ -52,7 +51,7 @@ class AuditAccessTest extends TestCase
     {
         $audit = Audit::factory()->create();
 
-        $this->actingAs(User::factory()->create())->get(route($route, $audit))->assertForbidden();
+        $this->actingAs(AuditUser::factory()->create())->get(route($route, $audit))->assertForbidden();
     }
 
     #[Test]
@@ -60,8 +59,8 @@ class AuditAccessTest extends TestCase
     {
         $audit = Audit::factory()->create();
 
-        $this->actingAs(User::factory()->admin()->create())
-            ->get(route('audits.identity', $audit))
+        $this->actingAs(AuditUser::factory()->admin()->create())
+            ->get(route('audit.audits.identity', $audit))
             ->assertOk();
     }
 
@@ -72,7 +71,7 @@ class AuditAccessTest extends TestCase
         $theirs = Audit::factory()->create();
 
         $this->actingAs($mine->user)
-            ->get(route('audits.index'))
+            ->get(route('audit.audits.index'))
             ->assertSee($mine->company->name)
             ->assertDontSee($theirs->company->name);
     }
@@ -84,7 +83,7 @@ class AuditAccessTest extends TestCase
         $foreignDepartment = AuditDepartment::factory()->create();
 
         $this->actingAs($audit->user)
-            ->get(route('audits.pdf.inspection', [$audit, $foreignDepartment]))
+            ->get(route('audit.audits.pdf.inspection', [$audit, $foreignDepartment]))
             ->assertNotFound();
     }
 
@@ -120,9 +119,9 @@ class AuditAccessTest extends TestCase
     #[Test]
     public function auditors_cannot_open_admin_pages(): void
     {
-        $auditor = User::factory()->create();
+        $auditor = AuditUser::factory()->create();
 
-        foreach (['admin.dashboard', 'admin.auditors', 'admin.cars'] as $route) {
+        foreach (['audit.admin.dashboard', 'audit.admin.auditors', 'audit.admin.cars'] as $route) {
             $this->actingAs($auditor)->get(route($route))->assertForbidden();
         }
     }
@@ -130,10 +129,10 @@ class AuditAccessTest extends TestCase
     #[Test]
     public function admins_can_open_admin_pages(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = AuditUser::factory()->admin()->create();
         Audit::factory()->create();
 
-        foreach (['admin.dashboard', 'admin.auditors', 'admin.cars'] as $route) {
+        foreach (['audit.admin.dashboard', 'audit.admin.auditors', 'audit.admin.cars'] as $route) {
             $this->actingAs($admin)->get(route($route))->assertOk();
         }
     }

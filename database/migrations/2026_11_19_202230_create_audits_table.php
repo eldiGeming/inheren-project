@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('audits', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('company_id')->constrained()->restrictOnDelete();
-            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('company_id')->constrained('audit_companies')->restrictOnDelete();
+            $table->foreignId('user_id')->nullable()->constrained('audit_users')->nullOnDelete();
             $table->string('audit_number')->nullable();
             $table->date('audit_date')->nullable();
             $table->text('objective')->nullable();

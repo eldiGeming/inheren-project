@@ -3,7 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Enums\UserRole;
-use App\Models\User;
+use App\Models\AuditUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -83,8 +83,8 @@ class AuditorManager extends Component
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'username' => ['required', 'string', 'alpha_dash', 'max:50', Rule::unique('users', 'username')->ignore($this->editingId)],
-            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->editingId)],
+            'username' => ['required', 'string', 'alpha_dash', 'max:50', Rule::unique('audit_users', 'username')->ignore($this->editingId)],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('audit_users', 'email')->ignore($this->editingId)],
             'team' => ['nullable', 'string', 'max:255'],
             'password' => [$this->editingId ? 'nullable' : 'required', 'string', Password::min(8)],
             'isActive' => ['boolean'],
@@ -112,7 +112,7 @@ class AuditorManager extends Component
             $user->update($attributes);
             $message = "Akun {$attributes['name']} diperbarui.";
         } else {
-            $user = User::query()->create($attributes);
+            $user = AuditUser::query()->create($attributes);
             $message = "Akun auditor {$attributes['name']} dibuat.";
         }
 
@@ -157,15 +157,15 @@ class AuditorManager extends Component
      * Plain-text login details to paste into a chat or email. Accounts whose password was set before
      * issued passwords were kept have none to copy; the text then sends the auditor to the admin.
      */
-    private static function loginInfo(User $user, ?string $password = null): string
+    private static function loginInfo(AuditUser $user, ?string $password = null): string
     {
         return implode(PHP_EOL, array_filter([
-            'Akun '.config('app.name'),
+            'Akun Audit Internal',
             'Nama: '.$user->name,
             'Username: '.$user->username,
             $user->email ? 'Email: '.$user->email : null,
             'Password: '.($password ?? 'hubungi admin'),
-            'Link login: '.route('login'),
+            'Link login: '.route('audit.login'),
             '',
             'Masuk memakai username atau email di atas.',
         ], fn (?string $line): bool => $line !== null));
@@ -188,17 +188,17 @@ class AuditorManager extends Component
         $this->dispatch('toast', message: "Akun {$name} dihapus. Audit miliknya tetap tersimpan.", type: 'info');
     }
 
-    private function auditor(int $userId): User
+    private function auditor(int $userId): AuditUser
     {
         abort_unless(auth()->user()->isAdmin(), 403);
 
-        return User::query()->where('role', UserRole::Auditor)->findOrFail($userId);
+        return AuditUser::query()->where('role', UserRole::Auditor)->findOrFail($userId);
     }
 
     public function render(): View
     {
         return view('livewire.admin.auditor-manager', [
-            'auditors' => User::query()
+            'auditors' => AuditUser::query()
                 ->where('role', UserRole::Auditor)
                 ->withCount('audits')
                 ->when($this->search !== '', fn (Builder $query) => $query->where(fn (Builder $q) => $q

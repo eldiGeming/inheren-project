@@ -2,8 +2,9 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Carbon;
+use App\Http\Middleware\SetAuditInternalContext;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -20,7 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Indonesian month and day names for translatedFormat() and diffForHumans().
-        Carbon::setLocale(config('app.locale'));
+        // Livewire updates of /audit-internal pages go to Livewire's own endpoint; re-run the audit
+        // context there too (audit guard, Indonesian locale, Jakarta time).
+        Livewire::addPersistentMiddleware([SetAuditInternalContext::class]);
     }
 }

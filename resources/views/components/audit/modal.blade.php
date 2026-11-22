@@ -1,7 +1,7 @@
 @props(['show', 'title', 'icon' => null, 'maxWidth' => 'max-w-lg'])
 
 {{--
-    Modal bound to a boolean Livewire property, e.g. <x-modal show="showDepartmentModal" title="...">.
+    Modal bound to a boolean Livewire property, e.g. <x-audit.modal show="showDepartmentModal" title="...">.
 --}}
 <div
     x-cloak

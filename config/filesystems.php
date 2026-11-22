@@ -47,6 +47,17 @@ return [
             'report' => false,
         ],
 
+        // Internal audit uploads (company logos). Kept under public/storage like the certification uploads,
+        // so it works whether public/storage is a storage:link symlink or a plain folder on the server.
+        'audit' => [
+            'driver' => 'local',
+            'root' => public_path('storage/audit-internal'),
+            'url' => '/storage/audit-internal',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

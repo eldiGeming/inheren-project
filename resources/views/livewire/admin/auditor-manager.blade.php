@@ -92,7 +92,7 @@
         @endif
     </div>
 
-    <x-modal show="showForm" :title="$editingId ? 'Edit akun auditor' : 'Tambah akun auditor'" icon="user-circle">
+    <x-audit.modal show="showForm" :title="$editingId ? 'Edit akun auditor' : 'Tambah akun auditor'" icon="user-circle">
         <form wire:submit="save" id="auditor-form" class="space-y-4">
             <div>
                 <label for="a-name" class="field-label">Nama lengkap <span class="text-red-600">*</span></label>
@@ -139,10 +139,10 @@
                 Simpan akun
             </button>
         </x-slot:footer>
-    </x-modal>
+    </x-audit.modal>
 
     {{-- Shown once after a password was set: the only moment the password can still be copied. --}}
-    <x-modal show="showShare" title="Akun siap dibagikan" icon="user-circle">
+    <x-audit.modal show="showShare" title="Akun siap dibagikan" icon="user-circle">
         <p class="text-sm text-slate-700">Salin lalu kirim ke auditor lewat chat atau email. Password hanya tampil sekali ini; setelah dialog ditutup, password tidak bisa dilihat lagi.</p>
         <pre class="mt-4 overflow-x-auto rounded-lg bg-slate-50 p-4 text-sm leading-relaxed whitespace-pre-wrap text-slate-900 ring-1 ring-slate-200 ring-inset">{{ $shareText }}</pre>
         <x-slot:footer>
@@ -151,5 +151,5 @@
                 <x-copy-button :text="$shareText" label="Salin akun dan password" class="btn-primary" copied-message="Akun dan password disalin." />
             @endif
         </x-slot:footer>
-    </x-modal>
+    </x-audit.modal>
 </div>

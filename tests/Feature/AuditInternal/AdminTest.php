@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\AuditInternal;
 
 use App\Enums\CarStatus;
 use App\Enums\CheckResult;
@@ -9,43 +9,42 @@ use App\Livewire\Admin\AuditorManager;
 use App\Livewire\Admin\CorrectiveActionRegister;
 use App\Livewire\Admin\Dashboard;
 use App\Models\Audit;
+use App\Models\AuditCompany;
 use App\Models\AuditDepartment;
+use App\Models\AuditUser;
 use App\Models\ChecklistItem;
-use App\Models\Company;
 use App\Models\CorrectiveAction;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\TestCase;
 
-class AdminTest extends TestCase
+class AdminTest extends AuditInternalTestCase
 {
     use RefreshDatabase;
 
-    private User $admin;
+    private AuditUser $admin;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->admin = User::factory()->admin()->create();
+        $this->admin = AuditUser::factory()->admin()->create();
     }
 
     #[Test]
     public function the_dashboard_shows_the_company_with_the_best_latest_audit(): void
     {
-        $good = Company::factory()->create(['name' => 'PT Patuh Selalu']);
-        $weak = Company::factory()->create(['name' => 'PT Masih Belajar']);
+        $good = AuditCompany::factory()->create(['name' => 'PT Patuh Selalu']);
+        $weak = AuditCompany::factory()->create(['name' => 'PT Masih Belajar']);
 
         $this->auditWithResults($good, sesuai: 3, findings: 1, date: '2026-11-10');
         $this->auditWithResults($weak, sesuai: 9, findings: 1, date: '2026-10-01'); // older, better audit
         $this->auditWithResults($weak, sesuai: 1, findings: 3, date: '2026-11-15'); // latest audit counts
 
         $this->actingAs($this->admin)
-            ->get(route('admin.dashboard'))
+            ->get(route('audit.admin.dashboard'))
             ->assertOk()
             ->assertSeeInOrder(['PT hasil audit terbaik', 'PT Patuh Selalu', '75'])
             ->assertSeeInOrder(['Peringkat kepatuhan PT', 'PT Patuh Selalu', 'PT Masih Belajar']);
@@ -74,9 +73,9 @@ class AdminTest extends TestCase
             ->assertViewHas('followUps', fn (Collection $followUps): bool => $followUps->pluck('action.id')->all() === [$overdue->id, $dueToday->id]);
     }
 
-    private function auditWithResults(Company $company, int $sesuai, int $findings, string $date): Audit
+    private function auditWithResults(AuditCompany $company, int $sesuai, int $findings, string $date): Audit
     {
-        $audit = Audit::factory()->for($company)->create(['audit_date' => $date]);
+        $audit = Audit::factory()->for($company, 'company')->create(['audit_date' => $date]);
         $department = AuditDepartment::factory()->for($audit)->create();
         ChecklistItem::factory()->count($sesuai)->sesuai()->for($department, 'department')->create();
         ChecklistItem::factory()->count($findings)->finding()->for($department, 'department')->create();
@@ -96,7 +95,7 @@ class AdminTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
-        $auditor = User::query()->where('username', 'andi')->sole();
+        $auditor = AuditUser::query()->where('username', 'andi')->sole();
         $this->assertSame(UserRole::Auditor, $auditor->role);
         $this->assertTrue(Hash::check('rahasia-123', $auditor->password));
     }
@@ -115,7 +114,7 @@ class AdminTest extends TestCase
             ->assertSet('password', '')
             ->assertSet('shareText', fn (string $text): bool => str_contains($text, 'Username: andi')
                 && str_contains($text, 'Password: rahasia-123')
-                && str_contains($text, 'Link login: '.route('login')));
+                && str_contains($text, 'Link login: '.route('audit.login')));
 
         $manager->set('showShare', false)->assertSet('shareText', '');
     }
@@ -123,7 +122,7 @@ class AdminTest extends TestCase
     #[Test]
     public function saving_without_a_new_password_does_not_offer_login_info(): void
     {
-        $auditor = User::factory()->create();
+        $auditor = AuditUser::factory()->create();
 
         Livewire::actingAs($this->admin)
             ->test(AuditorManager::class)
@@ -145,12 +144,12 @@ class AdminTest extends TestCase
             ->set('password', 'Rahasia-777')
             ->call('save');
 
-        $auditor = User::query()->where('username', 'rina_qc')->sole();
+        $auditor = AuditUser::query()->where('username', 'rina_qc')->sole();
         $this->assertSame('Rahasia-777', $auditor->issued_password);
         $this->assertNotSame('Rahasia-777', $auditor->getRawOriginal('issued_password'));
 
         $this->actingAs($this->admin)
-            ->get(route('admin.auditors'))
+            ->get(route('audit.admin.auditors'))
             ->assertOk()
             ->assertSee('Salin akun')
             ->assertDontSee('Rahasia-777');
@@ -160,13 +159,13 @@ class AdminTest extends TestCase
             ->call('loginInfoFor', $auditor->id)
             ->assertReturned(fn (string $text): bool => str_contains($text, 'Username: rina_qc')
                 && str_contains($text, 'Password: Rahasia-777')
-                && str_contains($text, 'Link login: '.route('login')));
+                && str_contains($text, 'Link login: '.route('audit.login')));
     }
 
     #[Test]
     public function an_account_without_an_issued_password_copies_without_one(): void
     {
-        $auditor = User::factory()->create();
+        $auditor = AuditUser::factory()->create();
 
         Livewire::actingAs($this->admin)
             ->test(AuditorManager::class)
@@ -177,9 +176,9 @@ class AdminTest extends TestCase
     #[Test]
     public function only_admins_can_fetch_login_info(): void
     {
-        $auditor = User::factory()->create(['issued_password' => 'Rahasia-777']);
+        $auditor = AuditUser::factory()->create(['issued_password' => 'Rahasia-777']);
 
-        Livewire::actingAs(User::factory()->create())
+        Livewire::actingAs(AuditUser::factory()->create())
             ->test(AuditorManager::class)
             ->call('loginInfoFor', $auditor->id)
             ->assertForbidden();
@@ -188,7 +187,7 @@ class AdminTest extends TestCase
     #[Test]
     public function new_accounts_need_a_unique_username_and_an_8_character_password(): void
     {
-        User::factory()->create(['username' => 'andi']);
+        AuditUser::factory()->create(['username' => 'andi']);
 
         Livewire::actingAs($this->admin)
             ->test(AuditorManager::class)
@@ -203,7 +202,7 @@ class AdminTest extends TestCase
     #[Test]
     public function editing_without_a_password_keeps_the_current_password(): void
     {
-        $auditor = User::factory()->create();
+        $auditor = AuditUser::factory()->create();
         $hash = $auditor->password;
 
         Livewire::actingAs($this->admin)
@@ -223,7 +222,7 @@ class AdminTest extends TestCase
     #[Test]
     public function admin_accounts_cannot_be_edited_or_deleted_through_the_auditor_manager(): void
     {
-        $otherAdmin = User::factory()->admin()->create();
+        $otherAdmin = AuditUser::factory()->admin()->create();
 
         Livewire::actingAs($this->admin)->test(AuditorManager::class)->call('delete', $otherAdmin->id)->assertNotFound();
 
@@ -258,8 +257,8 @@ class AdminTest extends TestCase
     #[Test]
     public function the_car_register_can_be_filtered_by_company(): void
     {
-        $shown = $this->auditWithResults(Company::factory()->create(['name' => 'PT Ditampilkan']), sesuai: 0, findings: 1, date: '2026-11-01');
-        $this->auditWithResults(Company::factory()->create(['name' => 'PT Disembunyikan']), sesuai: 0, findings: 1, date: '2026-11-01');
+        $shown = $this->auditWithResults(AuditCompany::factory()->create(['name' => 'PT Ditampilkan']), sesuai: 0, findings: 1, date: '2026-11-01');
+        $this->auditWithResults(AuditCompany::factory()->create(['name' => 'PT Disembunyikan']), sesuai: 0, findings: 1, date: '2026-11-01');
 
         $component = Livewire::actingAs($this->admin)->test(CorrectiveActionRegister::class);
         $component->assertViewHas('groups', fn ($groups) => $groups->count() === 2);

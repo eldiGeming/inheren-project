@@ -4,7 +4,7 @@
             <div class="flex flex-wrap items-center gap-3">
                 <x-audit.saving />
                 @if ($department)
-                    <a href="{{ route('audits.pdf.inspection', [$audit, $department]) }}" target="_blank" class="btn btn-primary">
+                    <a href="{{ route('audit.audits.pdf.inspection', [$audit, $department]) }}" target="_blank" class="btn btn-primary">
                         <x-icon name="file-pdf" class="size-4" />
                         PDF departemen ini
                     </a>
@@ -51,7 +51,7 @@
                 <div>
                     <p class="field-label">Criteria / standar</p>
                     <p class="min-h-10 rounded-lg bg-white px-3 py-2 text-sm text-slate-800 ring-1 ring-slate-200 ring-inset">{{ $department->criteriaText() ?: '-' }}</p>
-                    <a href="{{ route('audits.checklist', ['audit' => $audit, 'dept' => $department->id]) }}" wire:navigate class="mt-1 inline-flex min-h-8 items-center text-xs font-semibold text-brand-700 hover:underline">Ubah di Checklist Audit</a>
+                    <a href="{{ route('audit.audits.checklist', ['audit' => $audit, 'dept' => $department->id]) }}" wire:navigate class="mt-1 inline-flex min-h-8 items-center text-xs font-semibold text-brand-700 hover:underline">Ubah di Checklist Audit</a>
                 </div>
             </div>
 

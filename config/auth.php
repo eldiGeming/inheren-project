@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AuditUser;
 use App\Models\User;
 
 return [
@@ -42,6 +43,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Internal audit module (/audit-internal): its own accounts in audit_users.
+        'audit' => [
+            'driver' => 'session',
+            'provider' => 'audit_users',
+        ],
     ],
 
     /*
@@ -65,6 +72,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'audit_users' => [
+            'driver' => 'eloquent',
+            'model' => AuditUser::class,
         ],
 
         // 'users' => [

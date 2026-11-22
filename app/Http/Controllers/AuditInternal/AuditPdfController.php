@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\AuditInternal;
 
+use App\Http\Controllers\Controller;
 use App\Models\Audit;
 use App\Models\AuditDepartment;
 use App\Models\ChecklistItem;

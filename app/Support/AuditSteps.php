@@ -16,12 +16,12 @@ final class AuditSteps
     public static function all(): array
     {
         return [
-            ['key' => 'identity', 'route' => 'audits.identity', 'number' => 1, 'label' => 'Identitas Audit', 'icon' => 'identification-card', 'count' => null, 'unit' => null],
-            ['key' => 'checklist', 'route' => 'audits.checklist', 'number' => 2, 'label' => 'Checklist Audit', 'icon' => 'list-checks', 'count' => 'items', 'unit' => 'pertanyaan'],
-            ['key' => 'inspection', 'route' => 'audits.inspection', 'number' => 3, 'label' => 'Daftar Periksa', 'icon' => 'file-text', 'count' => 'departments', 'unit' => 'departemen'],
-            ['key' => 'car', 'route' => 'audits.car', 'number' => 4, 'label' => 'CAR', 'icon' => 'warning-octagon', 'count' => 'findings', 'unit' => 'temuan'],
-            ['key' => 'recap', 'route' => 'audits.recap', 'number' => 5, 'label' => 'Rekap Audit', 'icon' => 'chart-bar', 'count' => null, 'unit' => null],
-            ['key' => 'conclusion', 'route' => 'audits.conclusion', 'number' => 6, 'label' => 'Kesimpulan Audit', 'icon' => 'seal-check', 'count' => null, 'unit' => null],
+            ['key' => 'identity', 'route' => 'audit.audits.identity', 'number' => 1, 'label' => 'Identitas Audit', 'icon' => 'identification-card', 'count' => null, 'unit' => null],
+            ['key' => 'checklist', 'route' => 'audit.audits.checklist', 'number' => 2, 'label' => 'Checklist Audit', 'icon' => 'list-checks', 'count' => 'items', 'unit' => 'pertanyaan'],
+            ['key' => 'inspection', 'route' => 'audit.audits.inspection', 'number' => 3, 'label' => 'Daftar Periksa', 'icon' => 'file-text', 'count' => 'departments', 'unit' => 'departemen'],
+            ['key' => 'car', 'route' => 'audit.audits.car', 'number' => 4, 'label' => 'CAR', 'icon' => 'warning-octagon', 'count' => 'findings', 'unit' => 'temuan'],
+            ['key' => 'recap', 'route' => 'audit.audits.recap', 'number' => 5, 'label' => 'Rekap Audit', 'icon' => 'chart-bar', 'count' => null, 'unit' => null],
+            ['key' => 'conclusion', 'route' => 'audit.audits.conclusion', 'number' => 6, 'label' => 'Kesimpulan Audit', 'icon' => 'seal-check', 'count' => null, 'unit' => null],
         ];
     }
 

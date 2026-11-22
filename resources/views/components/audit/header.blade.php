@@ -6,7 +6,7 @@
 
 <header class="mb-6">
     <nav class="flex items-center gap-1.5 text-sm text-slate-600" aria-label="Breadcrumb">
-        <a href="{{ route('audits.index') }}" wire:navigate class="inline-flex min-h-8 items-center gap-1.5 font-medium hover:text-brand-800">
+        <a href="{{ route('audit.audits.index') }}" wire:navigate class="inline-flex min-h-8 items-center gap-1.5 font-medium hover:text-brand-800">
             <x-icon name="arrow-left" class="size-4" />
             Daftar Audit
         </a>

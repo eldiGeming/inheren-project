@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Database\Factories\CompanyFactory;
+use Database\Factories\AuditCompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,15 +10,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * The client company of an audit (table audit_companies). Not the certification app's Company model,
+ * which keeps its own `companies` table.
+ */
 #[Fillable(['name', 'logo_path'])]
-class Company extends Model
+class AuditCompany extends Model
 {
-    /** @use HasFactory<CompanyFactory> */
+    /** @use HasFactory<AuditCompanyFactory> */
     use HasFactory;
 
     protected static function booted(): void
     {
-        static::deleted(function (Company $company): void {
+        static::deleted(function (AuditCompany $company): void {
             $company->deleteLogoFile();
         });
     }
@@ -26,7 +30,7 @@ class Company extends Model
     public function deleteLogoFile(): void
     {
         if ($this->logo_path) {
-            Storage::disk('public')->delete($this->logo_path);
+            Storage::disk('audit')->delete($this->logo_path);
         }
     }
 
@@ -35,7 +39,7 @@ class Company extends Model
      */
     public function audits(): HasMany
     {
-        return $this->hasMany(Audit::class);
+        return $this->hasMany(Audit::class, 'company_id');
     }
 
     /**
@@ -43,7 +47,7 @@ class Company extends Model
      *
      * @return Collection<int, string>
      */
-    public static function suggestionsFor(User $user): Collection
+    public static function suggestionsFor(AuditUser $user): Collection
     {
         return static::query()
             ->whereHas('audits', fn ($query) => $query->visibleTo($user))
@@ -54,7 +58,7 @@ class Company extends Model
 
     public function logoUrl(): ?string
     {
-        return $this->logo_path ? Storage::disk('public')->url($this->logo_path) : null;
+        return $this->logo_path ? Storage::disk('audit')->url($this->logo_path) : null;
     }
 
     /**
@@ -62,7 +66,7 @@ class Company extends Model
      */
     public function logoDataUri(): ?string
     {
-        $disk = Storage::disk('public');
+        $disk = Storage::disk('audit');
 
         if (! $this->logo_path || ! $disk->exists($this->logo_path)) {
             return null;

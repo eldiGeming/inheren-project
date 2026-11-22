@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    @include('layouts.partials.head')
+    @include('audit.layouts.partials.head')
 </head>
 <body class="min-h-dvh">
     <div class="grid min-h-dvh lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">

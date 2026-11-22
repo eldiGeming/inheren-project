@@ -34,21 +34,21 @@ class Audit extends Model
     }
 
     /**
-     * @return BelongsTo<Company, $this>
+     * @return BelongsTo<AuditCompany, $this>
      */
     public function company(): BelongsTo
     {
-        return $this->belongsTo(Company::class);
+        return $this->belongsTo(AuditCompany::class, 'company_id');
     }
 
     /**
      * The auditor account that owns this audit.
      *
-     * @return BelongsTo<User, $this>
+     * @return BelongsTo<AuditUser, $this>
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(AuditUser::class, 'user_id');
     }
 
     /**
@@ -81,10 +81,10 @@ class Audit extends Model
      * @param  Builder<Audit>  $query
      */
     #[Scope]
-    protected function visibleTo(Builder $query, User $user): void
+    protected function visibleTo(Builder $query, AuditUser $user): void
     {
         if (! $user->isAdmin()) {
-            $query->whereBelongsTo($user);
+            $query->whereBelongsTo($user, 'user');
         }
     }
 
@@ -135,7 +135,7 @@ class Audit extends Model
             return;
         }
 
-        $existing = Company::query()->where('name', $name)->whereKeyNot($current->id)->first();
+        $existing = AuditCompany::query()->where('name', $name)->whereKeyNot($current->id)->first();
         $sharedWithOtherAudits = $current->audits()->whereKeyNot($this->id)->exists();
 
         if ($existing === null && ! $sharedWithOtherAudits) {
@@ -144,7 +144,7 @@ class Audit extends Model
             return;
         }
 
-        $this->company()->associate($existing ?? Company::query()->create(['name' => $name]))->save();
+        $this->company()->associate($existing ?? AuditCompany::query()->create(['name' => $name]))->save();
 
         if (! $sharedWithOtherAudits) {
             $current->delete();
@@ -154,8 +154,8 @@ class Audit extends Model
     /**
      * Find or create the company for a new audit by name.
      */
-    public static function companyFor(string $name): Company
+    public static function companyFor(string $name): AuditCompany
     {
-        return Company::query()->firstOrCreate(['name' => trim($name)]);
+        return AuditCompany::query()->firstOrCreate(['name' => trim($name)]);
     }
 }
