@@ -1,66 +1,220 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Inheren: Sertifikasi + Audit Internal
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Satu instalasi Laravel berisi dua aplikasi:
 
-## About Laravel
+| URL | Aplikasi | Login |
+| --- | --- | --- |
+| `/` | Company profile Inheren | publik |
+| `/login`, `/company`, `/certification`, `/client`, ... | **Sertifikasi** (data PT, standar, sertifikat + QR, verifikasi, Data Client) | akun tabel `users` |
+| `/verify/{kode}` | Halaman verifikasi sertifikat | publik |
+| `/audit-internal` | **Audit Internal** (6 tahap audit, CAR, rekap, PDF, dashboard admin) | akun tabel `audit_users` |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Contoh produksi: `inheren.com` = sertifikasi, `inheren.com/audit-internal` = audit internal.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Kedua aplikasi berbagi database, session, dan build Vite, tetapi **akunnya terpisah**: login sertifikasi tidak bisa membuka halaman audit dan sebaliknya (guard `web` vs guard `audit`). Seseorang boleh login ke keduanya di browser yang sama; logout audit tidak mengeluarkan login sertifikasi.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Untuk tim deploy: update server dari branch `main`
 
-## Learning Laravel
+Kebutuhan server: **PHP 8.3+** (naik dari 8.2, karena sekarang Laravel 13) dengan ekstensi `imagick` (QR dan gambar sertifikat), `gd`, `pdo_mysql`, `mbstring`, `zip`, `intl`, `fileinfo`, `dom`, `openssl`; Composer; Node 20+ untuk build aset.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```bash
+git pull origin main
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build                 # wajib: CSS/JS audit dan halaman auth sertifikasi dari Vite
+php artisan migrate --force             # hanya menambah 7 tabel audit, tabel sertifikasi tidak diubah
+php artisan db:seed --class=AuditInternalSeeder --force   # sekali saja: akun admin audit, password acak dicetak di terminal
+php artisan optimize
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Lalu buka `https://domain/audit-internal`, login sebagai `admin` dengan password dari langkah seeder, dan buat akun auditor dari menu **Akun Auditor**.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Catatan:
 
-## Laravel Sponsors
+- `.env` produksi tidak perlu variabel baru. Modul audit selalu berjalan dalam Bahasa Indonesia dan zona waktu Asia/Jakarta, apa pun `APP_LOCALE`/`APP_TIMEZONE` sertifikasi.
+- Logo PT audit disimpan di `public/storage/audit-internal`, sama seperti upload sertifikasi yang langsung ditulis ke `public/storage`. Tidak perlu `storage:link`, cukup folder `public/storage` bisa ditulis oleh PHP.
+- Nama cookie session berubah mengikuti default Laravel 13, jadi semua pengguna perlu login ulang satu kali setelah update.
+- Migrasi audit bisa dibatalkan dengan `php artisan migrate:rollback` (satu batch, hanya menghapus 7 tabel audit).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Struktur kode
 
-### Premium Partners
+| Bagian | Sertifikasi | Audit Internal |
+| --- | --- | --- |
+| Route | `routes/web.php`, `routes/auth.php` | `routes/audit-internal.php` (prefix `/audit-internal`, nama route `audit.*`) |
+| Controller | `app/Http/Controllers/*Controller.php`, `Auth/*` | `app/Http/Controllers/AuditInternal/*`, `app/Livewire/**` |
+| Model | `User`, `Company`, `TypeCertificate`, `Certification`, `Client`, `ClientAttachment` | `AuditUser`, `AuditCompany`, `Audit`, `AuditDepartment`, `ChecklistItem`, `CorrectiveAction`, `RecapEntry` |
+| Tabel | `users`, `companies`, `type_certificates`, `certifications`, `clients`, `client_attachments` | `audit_users`, `audit_companies`, `audits`, `audit_departments`, `checklist_items`, `corrective_actions`, `recap_entries` |
+| View | `resources/views/{auth,certification,client,company,typeCertificate,layouts,profile}` | `resources/views/{audit,livewire,pdf,partials}`, `components/audit/*` |
+| CSS/JS | `public/assets` (tema Bootstrap), `resources/css/app.css` + `resources/js/app.js` (halaman auth Breeze) | `resources/css/audit.css` + `resources/js/audit.js` |
+| Test | `tests/Feature/Auth`, `tests/Feature/ProfileTest.php`, `tests/*/ExampleTest.php` | `tests/Feature/AuditInternal/*` |
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+Penghubung kedua aplikasi:
 
-## Contributing
+- `config/auth.php`: guard `audit` dengan provider `audit_users`.
+- `app/Http/Middleware/SetAuditInternalContext.php`: dipasang di semua route audit dan sebagai persistent middleware Livewire; mengaktifkan guard `audit`, locale `id`, dan zona waktu Asia/Jakarta.
+- `bootstrap/app.php`: tamu halaman audit diarahkan ke login audit, dan halaman yang dituju disimpan di kunci session sendiri (`audit.url.intended`) supaya tidak mengganggu redirect login sertifikasi.
+- `config/livewire.php`: halaman Livewire memakai layout `audit.layouts.app`, bukan layout Bootstrap sertifikasi.
+- `config/filesystems.php`: disk `local` tetap di `storage/app` (lokasi file sertifikasi sejak awal); disk `audit` untuk logo audit.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Penggabungan branch (22 November 2026) dan alasannya
 
-## Code of Conduct
+Sebelumnya audit internal ada di branch `internal-audit` dengan histori terpisah dari `main`, sehingga pull branch itu menghilangkan aplikasi sertifikasi. Sekarang `internal-audit` sudah di-merge ke `main` (histori kedua branch tetap ada) dan `main` adalah satu-satunya branch untuk deploy.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. **Laravel 11 ke 13** untuk seluruh aplikasi (audit memakai Laravel 13 + Livewire 4). Paket sertifikasi tetap dipakai dengan versi yang mendukung Laravel 13: openspout 4.33 (export rekap), TCPDF 6.11 + FPDI 2.6 (PDF sertifikat), simple-qrcode 4.2, milon/barcode 13.6, inertia-laravel 3.7, Breeze 2.4. `spatie/laravel-ignition` (dev) dihapus karena tidak mendukung Laravel 13 dan Laravel sudah punya halaman error sendiri.
+2. **Tailwind 3 ke 4** untuk CSS halaman auth Breeze sertifikasi, karena satu project hanya bisa memasang satu versi Tailwind. Pengaturan lama (font Figtree, `@tailwindcss/forms`, path template) dipindah ke `resources/css/app.css`, plus gaya bawaan Tailwind 3 yang berubah di versi 4. Hasilnya dibandingkan per piksel dengan build lama: 0,00% berbeda. `tailwind.config.js` dan `postcss.config.js` dihapus.
+3. **Akun dan tabel audit dipisah** (`audit_users`, `audit_companies`) karena sertifikasi sudah memakai `users` dan `companies` dengan struktur lain.
+4. **Konfigurasi yang dipertahankan dari sertifikasi**: disk `local` di `storage/app`, timezone default `UTC`, jadwal `reminder:certification` di `routes/console.php`, middleware `HandleAppearance` dan trust proxies, migrasi dasar `0001_*` (sudah berjalan di produksi).
 
-## Security Vulnerabilities
+## Menjalankan di lokal (XAMPP)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install            # di laptop tanpa imagick: composer install --ignore-platform-req=ext-imagick
+npm install
+cp .env.example .env
+php artisan key:generate
+# isi DB_* di .env (MariaDB/MySQL), lalu:
+php artisan migrate
+php artisan db:seed --class=AuditInternalSeeder   # akun demo audit + 2 audit contoh
+npm run build
+php artisan serve           # http://localhost:8000 dan http://localhost:8000/audit-internal
+```
 
-## License
+Akun demo audit (hanya dibuat di luar production):
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Role | Username | Password |
+| --- | --- | --- |
+| Admin | `admin` | `admin123` |
+| Auditor | `auditor` | `auditor123` |
+
+Perintah lain:
+
+```bash
+php artisan test --compact        # semua test (sertifikasi + audit)
+vendor/bin/pint --dirty           # rapikan format PHP yang diubah
+```
+
+---
+
+# Audit Internal (`/audit-internal`)
+
+Aplikasi web untuk mengelola audit internal: identitas audit, checklist per departemen, daftar periksa, CAR (Corrective Action Request), rekap kepatuhan, dan kesimpulan audit, lengkap dengan export PDF dan dashboard admin.
+
+Acuan: prototype `Requirement_Auditor/Internal_audit.txt` (sama dengan [halaman referensi](https://sites.google.com/view/audit-internal-inheren/full-page-embed)) dan daftar perubahan klien `Requirement_Auditor/Menu.docx`. Bila keduanya berbeda, `Menu.docx` yang dipakai. Folder `Requirement_Auditor` tidak ikut di-commit karena repo ini publik.
+
+## Fitur
+
+| Menu | Isi |
+| --- | --- |
+| Login | Username **atau** email. Hanya 2 role: Admin dan Auditor. Dibatasi 5 percobaan per menit, akun nonaktif ditolak. |
+| Daftar Audit | Auditor melihat audit miliknya, admin melihat semua. Cari PT / no. audit, buat audit baru, hapus audit. |
+| 1. Identitas Audit | Client/PT, no. audit, tanggal, tujuan, upload logo, tabel Departemen / Auditee / Auditor. |
+| 2. Checklist Audit | Pilih departemen, criteria bisa lebih dari satu, tabel awal hanya berisi pertanyaan, Hasil Pemeriksaan di kolom paling kanan (Sesuai / Tidak Sesuai lalu Major, Minor, Observasi). Import dan export **hanya Excel (.xlsx)** dengan layout template, download template. |
+| 3. Daftar Periksa | Lembar formal per departemen (1 departemen = 1 PDF), criteria per item, ringkasan, tanda tangan. |
+| 4. CAR | Otomatis dari setiap temuan Tidak Sesuai. Bagian A sampai E, dengan **C Tindakan Koreksi** dan **D Tindakan Pencegahan** dipisah. Logo tampil. Export PDF **per CAR** (tombol di atas tiap lembar) atau semua CAR dalam 1 file. Lembar CAR yang dipilih dari daftar atas, bar "Lompat ke" yang menempel saat scroll, atau yang sedang dibaca mendapat bingkai navy 3px; lembar di bawah kursor 2px. |
+| 5. Rekap Audit | Hitung otomatis per departemen (Total, Sesuai, Major, Minor, Obs, % kepatuhan) + baris rekap manual. PDF landscape. |
+| 6. Kesimpulan Audit | Pengganti menu Arsip: tabel rekap, semua CAR yang sudah diisi, pernyataan akhir tim auditor. PDF. |
+| Admin | **Dashboard**: 6 angka utama (PT, auditor, kepatuhan, CAR terbuka, CAR lewat target, CAR selesai), status tindak lanjut CAR (selesai / dalam proses / lewat target / belum ada rencana), temuan per kategori, **tindak lanjut terdekat** (CAR terbuka urut tanggal target, klik langsung ke lembar CAR-nya), peringkat kepatuhan PT, **PT hasil audit terbaik**, audit per bulan (6 bulan), beban kerja auditor, audit terbaru. **Akun auditor**: CRUD, switch aktif/nonaktif, tombol **Salin akun** (nama, username, email, password, link login) untuk dikirim ke auditor. Dokumen CAR per PT (lihat detail dan hapus). |
+
+Semua isian tersimpan otomatis ke server saat kursor pindah dari kolom (indikator "Tersimpan otomatis" di kanan atas). Selama mengetik, isian juga disimpan sebagai **draft di browser** (localStorage, `resources/js/drafts.js`). Bila halaman di-reload, tab tertutup, atau koneksi putus sebelum tersimpan, draft dipulihkan saat halaman dibuka lagi lalu dikirim ke server; indikator berubah menjadi "Draft tersimpan di perangkat" selama ada isian yang baru tersimpan lokal. Draft hanya ada di browser yang sama, dihapus begitu server menerimanya, dan kedaluwarsa setelah 7 hari. Kolom password dan pencarian tidak pernah disimpan.
+
+**Rumus kepatuhan** (sama dengan prototype): `Sesuai / jumlah pertanyaan terisi x 100`, dibulatkan. Pertanyaan yang belum diperiksa tetap dihitung. Nomor CAR berurutan lintas departemen (CAR-001, CAR-002, ...) mengikuti urutan departemen dan item. Peringkat PT memakai audit **terbaru** tiap PT.
+
+## Arsitektur
+
+- **Laravel 13** (PHP 8.3+), **Livewire 4** (class-based component) dengan Alpine bawaan Livewire, **Tailwind CSS 4** lewat Vite.
+- **MariaDB/MySQL**. Tabel: `audit_users`, `audit_companies` (PT + logo), `audits`, `audit_departments`, `checklist_items`, `corrective_actions`, `recap_entries`.
+- PDF: `barryvdh/laravel-dompdf` (dibuat di server, font DejaVu Sans dengan subsetting, sekitar 30 sampai 50 KB per file).
+- Spreadsheet: `spatie/simple-excel` (OpenSpout).
+- Ikon: Phosphor (MIT), file SVG disalin ke `resources/svg/ph`, dipanggil dengan `<x-icon name="..." />`. Font Plus Jakarta Sans di-host sendiri lewat plugin font Vite.
+- Laravel Boost terpasang (dev) untuk panduan AI: `CLAUDE.md`, `AGENTS.md`, `.claude/skills`, `.mcp.json`.
+
+File kunci:
+
+| Lokasi | Isi |
+| --- | --- |
+| `routes/audit-internal.php` | Semua route audit (prefix `/audit-internal`, nama `audit.*`). |
+| `app/Http/Middleware/SetAuditInternalContext.php` | Guard `audit`, Bahasa Indonesia, Asia/Jakarta untuk semua request audit. |
+| `app/Support/AuditReport.php` | Satu-satunya sumber angka rekap, kepatuhan, dan nomor CAR (dipakai halaman dan PDF). |
+| `app/Support/AuditSteps.php` | Urutan 6 menu audit. |
+| `app/Support/ChecklistSpreadsheet.php` | Import/export checklist Excel (.xlsx) dan template. |
+| `resources/js/drafts.js` | Draft isian di localStorage agar tidak hilang saat reload. |
+| `resources/js/car-spy.js` | Penanda lembar CAR aktif (klik dari atas / sedang dibaca saat scroll). |
+| `resources/js/clipboard.js`, `components/copy-button.blade.php` | Salin teks ke clipboard (dengan cadangan untuk hosting tanpa HTTPS). |
+| `app/Enums/CarProgress.php` | Status tindak lanjut CAR untuk dashboard (lewat target, belum ada rencana, dalam proses, selesai). |
+| `app/Livewire/Audits/*` | Halaman 6 tahap audit + daftar audit. `AuditStep.php` = base class (otorisasi, data dibatasi per audit). |
+| `app/Livewire/Admin/*` | Dashboard admin, akun auditor, register CAR. |
+| `app/Policies/AuditPolicy.php` | Admin boleh semua, auditor hanya audit miliknya. |
+| `resources/views/audit/layouts/*` | Layout aplikasi dan halaman login audit. |
+| `resources/views/livewire/**` | Tampilan halaman. |
+| `resources/views/pdf/**` | Template PDF. |
+| `resources/css/audit.css` | Design token (warna navy `brand-900` = `#0f294a`, radius, komponen tombol/field/tabel). Hanya memindai file audit. |
+| `resources/views/components/{severity,compliance,car-status,stat-strip,empty-state}.blade.php` | Penanda kategori temuan (3 bar), meter kepatuhan, status CAR, baris angka ringkasan, tampilan kosong. |
+| `database/seeders/AuditInternalSeeder.php` | Akun admin produksi (password acak) atau akun demo + audit contoh. |
+| `lang/id/validation.php` | Pesan validasi Bahasa Indonesia. |
+
+Tombol "Isi cepat akun demo" di halaman login hanya muncul bila `APP_ENV=local`.
+
+## Mengubah konten
+
+- Teks halaman: file Blade di `resources/views/livewire/...` (Bahasa Indonesia langsung di template).
+- Label hasil, kategori temuan, status CAR: `app/Enums/*.php`.
+- Nama dan urutan menu audit: `app/Support/AuditSteps.php`.
+- Kalimat catatan otomatis rekap: `AuditReport::autoNote()`.
+- Kop dan isi PDF: `resources/views/pdf/*.blade.php`.
+- Warna dan gaya: token di `resources/css/audit.css` lalu `npm run build`.
+- Kolom template Excel: `ChecklistSpreadsheet::HEADER` (kolom dibaca berdasarkan posisi: No, Pertanyaan, Catatan, Hasil, Kategori).
+
+## Penyimpangan dari prototype / referensi (dan alasannya)
+
+1. **Urutan menu** mengikuti `Menu.docx`: 4 = CAR, 5 = Rekap (prototype: 4 Rekap, 5 CAR).
+2. **Banyak audit, tersimpan di database.** Prototype hanya satu sesi di localStorage browser. Karena itu "Kosongkan Form", "Isi Data Contoh", dan "Sinkron Sesi PT Aktif" diganti dengan Daftar Audit (buat/hapus audit) dan seeder data demo.
+3. **Tombol akun demo** di login hanya tampil di mode lokal, dan pilihan "Auditee" dihapus (`Menu.docx`: hanya 2 role).
+4. **Lupa password** menampilkan petunjuk menghubungi admin. Admin mengganti password dari menu Akun Auditor. Reset lewat email belum dibuat karena SMTP belum ada.
+5. **Password tidak pernah ditampilkan** di tabel admin (prototype menampilkannya sebagai teks biasa). Minimal 8 karakter (prototype 4).
+6. **Logo** hanya PNG/JPG/WEBP maksimal 2 MB (SVG ditolak demi keamanan). Logo melekat ke PT, jadi otomatis dipakai lagi di audit berikutnya untuk PT yang sama.
+7. **Import/export checklist hanya Excel (.xlsx)** sesuai permintaan (20 November 2026); CSV dan JSON dihapus. File hasil export bisa langsung diimpor lagi. Format lama `.xls` (Excel 97-2003) ditolak dengan pesan untuk menyimpan ulang sebagai .xlsx. Hasil import **ditambahkan** ke item yang sudah ada, tidak menimpa (prototype menimpa), supaya pekerjaan yang sudah terisi tidak hilang.
+8. **PDF dibuat di server**, bukan lewat dialog print browser, sehingga hasilnya sama di semua perangkat. Export CAR = 1 file berisi 1 CAR per halaman.
+9. **Rekap selalu terhitung otomatis**, sehingga tombol "Hitung Ulang Otomatis" tidak diperlukan. Catatan per departemen bisa diubah dan dikembalikan ke catatan otomatis.
+10. **Criteria per item** bisa diisi di Daftar Periksa. Bila kosong, memakai criteria departemen.
+11. **Auditor hanya melihat audit miliknya**, termasuk saran nama PT saat mengetik. Admin melihat semua.
+12. **Hapus CAR oleh admin** mengikuti prototype: dokumen CAR dihapus dan itemnya ditandai Sesuai (ada konfirmasi yang menjelaskan hal ini).
+13. Tampilan hanya **mode terang** dan hanya **Bahasa Indonesia**. Ini aplikasi internal yang dokumennya untuk dicetak, jadi tidak ada mode gelap atau pengalih EN/ID.
+14. UI disesuaikan, tidak meniru referensi 100%: sidebar navigasi, stepper 6 tahap dengan angka jumlah, kartu pemilih temuan CAR, font Plus Jakarta Sans, dan ikon Phosphor.
+15. **Tanpa pill/badge kapsul** (20 November 2026). Label berwarna berbentuk kapsul diganti bentuk yang membawa arti sendiri:
+    - Kategori temuan: 3 bar naik (Major 3, Minor 2, Observasi 1) plus teks, tetap terbaca tanpa warna.
+    - Kepatuhan: angka % plus meter pendek (hijau ≥85%, kuning ≥60%, merah di bawahnya).
+    - Status CAR: ikon jam (Open) atau centang (Closed) plus teks.
+    - Jumlah (temuan, pertanyaan, CAR): teks biasa di samping judul.
+    - Status akun auditor: switch sungguhan (`role="switch"`), karena kolom itu memang tombol on/off.
+    - Kartu KPI berikon diganti satu baris angka bergaris pemisah. Lingkaran ikon di tampilan kosong, avatar bulat, dan label kecil huruf kapital di atas judul dokumen dihapus.
+    - Pemilih departemen menjadi tab bergaris bawah, stepper menjadi rel dengan garis penanda langkah aktif.
+16. **Warna tombol berdasarkan jenis aksi**: navy untuk lanjut ke langkah berikutnya, export, dan simpan; hijau (`.btn-add`) untuk semua aksi tambah data (audit, departemen, item, baris, criteria, rekap manual, akun auditor); putih bergaris untuk aksi netral.
+17. **Warna solid, tanpa gradient dan tanpa pastel** (20 November 2026): latar gradient di halaman login, tombol berwarna pucat, kotak hasil pemeriksaan pink/hijau pucat, header bagian CAR biru/hijau pucat, dan efek "kaca" transparan di sidebar diganti warna solid. Hasil Sesuai / Tidak sesuai kini select hijau / merah solid. Di PDF, penanda kategori dan status CAR menjadi kotak warna solid dengan teks putih, nomor CAR kotak navy. Logo Audit Internal dan favicon memakai perisai solid (Phosphor fill).
+18. **Password auditor bisa disalin ulang.** Login tetap memeriksa password ber-hash. Password yang diberikan admin lewat form akun juga disimpan **terenkripsi** (kolom `issued_password`, enkripsi APP_KEY) agar tombol Salin akun bisa menyertakannya kapan saja. Password tidak pernah dicetak ke HTML; baru diambil dari server saat tombol diklik, dan hanya admin yang bisa memintanya. Konsekuensi: siapa pun yang memegang database **dan** APP_KEY bisa membaca password itu, jadi jaga `.env` tetap rahasia. Akun yang passwordnya diatur sebelum fitur ini: atur ulang sekali lewat Edit agar password ikut tersalin.
+19. **Grafik dashboard** dibuat dengan HTML/CSS biasa (tanpa library chart). Palet kategori temuan dan status CAR dicek dengan validator palet (perbedaan warna untuk mata normal dan buta warna); setiap warna selalu disertai label dan angka.
+20. **Berjalan di bawah `/audit-internal`** (22 November 2026, permintaan tim deploy) dengan akun sendiri, terpisah dari akun sertifikasi.
+
+## Hasil verifikasi
+
+Penggabungan ke `main` (22 November 2026):
+
+- **128 test**, 122 lolos. Yang gagal hanya 6 test bawaan Breeze milik sertifikasi (5 test halaman profil karena route `/profile` memanggil method `edit/update/destroy` yang tidak ada di `CompanyProfileController`, dan 1 test yang mengharapkan redirect ke `/dashboard` padahal login sertifikasi sengaja diarahkan ke `/company`). Keenamnya sudah gagal dengan cara yang sama di `main` sebelum merge.
+- Test baru untuk pemisahan kedua aplikasi: login sertifikasi tidak membuka audit, login audit tidak membuka sertifikasi, logout audit mempertahankan login sertifikasi, redirect setelah login tidak saling tertukar, modul audit tetap Bahasa Indonesia dan Asia/Jakarta walau `.env` memakai `en`/`UTC`.
+- **Jalur upgrade produksi** diuji pada salinan database lokal sertifikasi: `migrate` hanya menjalankan 7 migrasi audit, data sertifikasi tidak berubah, `migrate:rollback` kembali ke 14 tabel semula.
+- **Browser sungguhan** (Chrome headless, 32 cek): company profile, login sertifikasi (termasuk pesan password salah), halaman Company, Standard, Data Client, export rekap sertifikat XLSX dan PDF, login audit, semua halaman audit dan admin, 4 PDF audit + template Excel, autosave Livewire dengan reload, pesan validasi Livewire berbahasa Indonesia, dua login aktif bersamaan, logout audit. Tanpa scroll horizontal di 1366px.
+- **Tampilan sertifikasi tidak berubah**: halaman forgot-password dan register (390 dan 1280px), Company, Standard, Data Client, dan company profile dibandingkan per piksel dengan aplikasi lama: 0,00% berbeda, kecuali tabel Company yang lebar kolomnya dihitung DataTables saat dimuat (bergeser beberapa piksel).
+- Halaman daftar sertifikat, PDF sertifikat, PDF draft, dan halaman verifikasi diuji lewat test sementara pada salinan database (QR diganti gambar kecil karena PHP di laptop tidak punya Imagick): semuanya 200 dan PDF valid.
+
+Audit Internal sebelum penggabungan (19 dan 20 November 2026): login, otorisasi per audit, rekap/kepatuhan/nomor CAR, alur tiap halaman, import/export Excel, semua PDF, dashboard, salin akun, draft browser, responsif 360 sampai 1440px tanpa scroll horizontal, kontras WCAG AA (terendah 4,76:1), `prefers-reduced-motion` dihormati.
+
+## Belum teruji / batasan
+
+- **Imagick**: PHP 8.3 di laptop pengembang tidak punya ekstensi `imagick`, jadi halaman daftar sertifikat, verifikasi, dan gambar sertifikat (`/certification/image/{id}`) tidak bisa dibuka langsung di lokal. Di server ekstensi ini wajib ada.
+- Belum dideploy ke server sungguhan setelah penggabungan; versi PHP dan ekstensi server belum dicek.
+- Salin ke clipboard baru dicoba di Chrome. Safari/iOS asli dan Firefox belum dicoba.
+- Lighthouse belum diukur.
+- Aplikasi audit butuh JavaScript (Livewire), tanpa JS form tidak berfungsi.
+- Dua orang mengedit kolom audit yang sama pada waktu bersamaan: yang terakhir disimpan yang dipakai.
+- Draft audit hanya di browser dan perangkat yang sama. Form di dalam modal (buat audit, departemen baru, akun auditor) tidak memakai draft.
+- Logout dari aplikasi sertifikasi (Breeze, tidak diubah) mengosongkan seluruh session, jadi ikut mengeluarkan login audit di browser yang sama.
+- Database lokal XAMPP adalah MariaDB 10.4 (sudah end-of-life). Untuk produksi gunakan MariaDB 10.6+ atau MySQL 8.
+- Lupa password audit via email belum ada (lihat penyimpangan no. 4).

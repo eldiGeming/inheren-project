@@ -24,24 +24,39 @@ return [
     | may even configure multiple disks for the same driver. Examples for
     | most supported storage drivers are configured here for reference.
     |
-    | Supported Drivers: "local", "ftp", "sftp", "s3"
+    | Supported drivers: "local", "ftp", "sftp", "s3"
     |
     */
 
     'disks' => [
 
+        // The certification app has stored its files directly in storage/app since Laravel 11, so the root
+        // stays there (Laravel 12+ defaults to storage/app/private, which would hide the existing files).
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app'),
             'throw' => false,
+            'report' => false,
         ],
 
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
+            'report' => false,
+        ],
+
+        // Internal audit uploads (company logos). Kept under public/storage like the certification uploads,
+        // so it works whether public/storage is a storage:link symlink or a plain folder on the server.
+        'audit' => [
+            'driver' => 'local',
+            'root' => public_path('storage/audit-internal'),
+            'url' => '/storage/audit-internal',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
         ],
 
         's3' => [
@@ -54,6 +69,7 @@ return [
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
+            'report' => false,
         ],
 
     ],

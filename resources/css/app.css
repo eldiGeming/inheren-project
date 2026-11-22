@@ -1,3 +1,47 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/*
+ * Certification app: the Breeze pages on the guest layout (register, forgot/reset password, verify email,
+ * confirm password). The admin pages use the Bootstrap theme in public/assets and do not load this file.
+ *
+ * Tailwind 4, because the internal audit module in the same project is built with it and one project can
+ * only install one Tailwind version. Same settings as the old Tailwind 3 tailwind.config.js: Figtree font,
+ * @tailwindcss/forms and the same template paths, minus the audit module's views and the compiled view
+ * cache (storage/framework/views), which made the build depend on whichever pages had been rendered.
+ */
+@import 'tailwindcss' source(none);
+
+@plugin '@tailwindcss/forms';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../views/**/*.blade.php';
+@source not '../views/audit';
+@source not '../views/livewire';
+@source not '../views/pdf';
+@source not '../views/components/audit';
+
+@theme {
+    --font-sans: Figtree, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Tailwind 3 value; Tailwind 4 made shadow-sm one step heavier (the Breeze inputs use it). */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+/* Tailwind 3 defaults that Tailwind 4 changed, so the Breeze pages keep their old look. */
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentcolor);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--color-gray-400);
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}

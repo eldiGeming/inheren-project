@@ -19,5 +19,9 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Internal audit accounts (and demo audits outside production). On a live server run only:
+        // php artisan db:seed --class=AuditInternalSeeder --force
+        $this->call(AuditInternalSeeder::class);
     }
 }
