@@ -3,17 +3,20 @@
 namespace App\Models;
 
 use Database\Factories\AuditDepartmentFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['audit_id', 'position', 'name', 'auditee', 'auditor', 'criteria', 'recap_note'])]
 class AuditDepartment extends Model
 {
     /** @use HasFactory<AuditDepartmentFactory> */
     use HasFactory;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = ['audit_id', 'position', 'name', 'auditee', 'auditor', 'criteria', 'recap_note'];
 
     /**
      * @return array<string, string>

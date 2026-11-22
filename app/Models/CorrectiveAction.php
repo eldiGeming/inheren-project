@@ -4,28 +4,31 @@ namespace App\Models;
 
 use App\Enums\CarStatus;
 use Database\Factories\CorrectiveActionFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
-#[Fillable([
-    'checklist_item_id',
-    'root_cause',
-    'correction',
-    'correction_pic',
-    'correction_due_date',
-    'prevention',
-    'prevention_pic',
-    'prevention_due_date',
-    'verification_note',
-    'status',
-])]
 class CorrectiveAction extends Model
 {
     /** @use HasFactory<CorrectiveActionFactory> */
     use HasFactory;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'checklist_item_id',
+        'root_cause',
+        'correction',
+        'correction_pic',
+        'correction_due_date',
+        'prevention',
+        'prevention_pic',
+        'prevention_due_date',
+        'verification_note',
+        'status',
+    ];
 
     /**
      * Fields an auditor fills in on a CAR sheet (sections B to E).

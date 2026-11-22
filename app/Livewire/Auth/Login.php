@@ -18,8 +18,10 @@ class Login extends Component
     /**
      * Session key of the audit page a guest asked for (set in bootstrap/app.php). Not Laravel's url.intended,
      * which belongs to the certification login in the same session.
+     *
+     * @var string
      */
-    public const string INTENDED_URL_KEY = 'audit.url.intended';
+    public const INTENDED_URL_KEY = 'audit.url.intended';
 
     public string $login = '';
 

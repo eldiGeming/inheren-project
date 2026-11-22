@@ -15,11 +15,11 @@ Kedua aplikasi berbagi database, session, dan build Vite, tetapi **akunnya terpi
 
 ## Untuk tim deploy: update server dari branch `main`
 
-Kebutuhan server: **PHP 8.3+** (naik dari 8.2, karena sekarang Laravel 13) dengan ekstensi `imagick` (QR dan gambar sertifikat), `gd`, `pdo_mysql`, `mbstring`, `zip`, `intl`, `fileinfo`, `dom`, `openssl`; Composer; Node 20+ untuk build aset.
+Kebutuhan server: **PHP 8.2, 8.3, atau 8.4** (sama dengan aplikasi sertifikasi sebelumnya, Laravel 11) dengan ekstensi `imagick` (QR dan gambar sertifikat), `gd`, `pdo_mysql`, `mbstring`, `zip`, `intl`, `fileinfo`, `dom`, `openssl`; Composer; Node 20+ untuk build aset.
 
 ```bash
 git pull origin main
-composer install --no-dev --optimize-autoloader
+composer install --no-dev --optimize-autoloader   # wajib setiap kali composer.lock berubah
 npm ci && npm run build                 # wajib: CSS/JS audit dan halaman auth sertifikasi dari Vite
 php artisan migrate --force             # hanya menambah 7 tabel audit, tabel sertifikasi tidak diubah
 php artisan db:seed --class=AuditInternalSeeder --force   # sekali saja: akun admin audit, password acak dicetak di terminal
@@ -32,8 +32,10 @@ Catatan:
 
 - `.env` produksi tidak perlu variabel baru. Modul audit selalu berjalan dalam Bahasa Indonesia dan zona waktu Asia/Jakarta, apa pun `APP_LOCALE`/`APP_TIMEZONE` sertifikasi.
 - Logo PT audit disimpan di `public/storage/audit-internal`, sama seperti upload sertifikasi yang langsung ditulis ke `public/storage`. Tidak perlu `storage:link`, cukup folder `public/storage` bisa ditulis oleh PHP.
-- Nama cookie session berubah mengikuti default Laravel 13, jadi semua pengguna perlu login ulang satu kali setelah update.
+- Nama cookie session sama dengan aplikasi sertifikasi sebelumnya, jadi pengguna yang sedang login tidak perlu login ulang.
 - Migrasi audit bisa dibatalkan dengan `php artisan migrate:rollback` (satu batch, hanya menghapus 7 tabel audit).
+
+Bila muncul `Class "Pdo\Mysql" not found` di `config/database.php`: server masih menjalankan kode versi 22 November (Laravel 13, butuh PHP 8.3+) atau `vendor/` belum diperbarui. Jalankan `git pull origin main` lalu `composer install --no-dev --optimize-autoloader` dan `php artisan optimize:clear`, kemudian ulangi `php artisan migrate --force`. Cek versi PHP dengan `php -v`; kalau perintah `php` di SSH berbeda dengan versi PHP website (umum di cPanel), pakai binary versi yang sama, misalnya `/opt/cpanel/ea-php82/root/usr/bin/php artisan migrate --force`.
 
 ## Struktur kode
 
@@ -59,10 +61,21 @@ Penghubung kedua aplikasi:
 
 Sebelumnya audit internal ada di branch `internal-audit` dengan histori terpisah dari `main`, sehingga pull branch itu menghilangkan aplikasi sertifikasi. Sekarang `internal-audit` sudah di-merge ke `main` (histori kedua branch tetap ada) dan `main` adalah satu-satunya branch untuk deploy.
 
-1. **Laravel 11 ke 13** untuk seluruh aplikasi (audit memakai Laravel 13 + Livewire 4). Paket sertifikasi tetap dipakai dengan versi yang mendukung Laravel 13: openspout 4.33 (export rekap), TCPDF 6.11 + FPDI 2.6 (PDF sertifikat), simple-qrcode 4.2, milon/barcode 13.6, inertia-laravel 3.7, Breeze 2.4. `spatie/laravel-ignition` (dev) dihapus karena tidak mendukung Laravel 13 dan Laravel sudah punya halaman error sendiri.
+1. **Laravel 11 ke 13** untuk seluruh aplikasi (audit memakai Laravel 13 + Livewire 4). Paket sertifikasi tetap dipakai dengan versi yang mendukung Laravel 13: openspout 4.33 (export rekap), TCPDF 6.11 + FPDI 2.6 (PDF sertifikat), simple-qrcode 4.2, milon/barcode 13.6, inertia-laravel 3.7, Breeze 2.4. `spatie/laravel-ignition` (dev) dihapus karena tidak mendukung Laravel 13 dan Laravel sudah punya halaman error sendiri. **Dibatalkan pada 23 November 2026**, lihat bagian berikut.
 2. **Tailwind 3 ke 4** untuk CSS halaman auth Breeze sertifikasi, karena satu project hanya bisa memasang satu versi Tailwind. Pengaturan lama (font Figtree, `@tailwindcss/forms`, path template) dipindah ke `resources/css/app.css`, plus gaya bawaan Tailwind 3 yang berubah di versi 4. Hasilnya dibandingkan per piksel dengan build lama: 0,00% berbeda. `tailwind.config.js` dan `postcss.config.js` dihapus.
 3. **Akun dan tabel audit dipisah** (`audit_users`, `audit_companies`) karena sertifikasi sudah memakai `users` dan `companies` dengan struktur lain.
 4. **Konfigurasi yang dipertahankan dari sertifikasi**: disk `local` di `storage/app`, timezone default `UTC`, jadwal `reminder:certification` di `routes/console.php`, middleware `HandleAppearance` dan trust proxies, migrasi dasar `0001_*` (sudah berjalan di produksi).
+
+## Kembali ke Laravel 11 / PHP 8.2 (23 November 2026)
+
+Di server, `php artisan migrate` gagal dengan `Class "Pdo\Mysql" not found` (`config/database.php` baris 63). Penyebabnya kenaikan ke Laravel 13: config bawaannya memakai kelas `Pdo\Mysql` yang baru ada di PHP 8.4 (di PHP 8.3 disediakan polyfill dari `vendor/` Laravel 13), sedangkan server menjalankan PHP yang dipakai aplikasi sertifikasi, sehingga `composer install` untuk Laravel 13 tidak bisa berjalan dan `vendor/` lama tetap dipakai. Karena itu seluruh aplikasi dikembalikan ke versi bawaan sertifikasi:
+
+1. **Laravel 11** (11.57.1) dengan **PHP ^8.2**. `composer.json` mengunci `config.platform.php` ke `8.2.0`, sehingga `composer update` di laptop PHP 8.3 tetap memilih paket yang jalan di PHP 8.2. Paket ikut turun: tinker 2.11, PHPUnit 11.5, spatie/simple-excel 3.7, milon/barcode 12.1 dan openspout 4.28.5 (sama persis dengan sertifikasi). `laravel/pao` (dev, butuh PHP 8.3) dihapus. Livewire 4, dompdf, Boost, inertia-laravel 3.7, dan Breeze 2.4 tetap karena mendukung Laravel 11 dan PHP 8.2.
+2. **Kode audit disesuaikan**: `config/database.php` kembali memakai `PDO::MYSQL_ATTR_SSL_CA`; atribut model Laravel 12/13 (`#[Fillable]`, `#[Hidden]`, `#[Scope]`) diganti `$fillable`, `$hidden`, dan method `scopeXxx()`; konstanta bertipe (`const string`, fitur PHP 8.3) di `SetAuditInternalContext` dan `Livewire\Auth\Login` dijadikan konstanta biasa.
+3. **Config bawaan framework kembali ke milik sertifikasi**: `app`, `cache`, `logging`, `mail`, `queue`, `services`, `session` (versi Laravel 13 memakai kunci yang tidak dibaca Laravel 11, misalnya `services.postmark.key` dan `max_files` untuk log harian, serta driver yang tidak ada di Laravel 11). `.env.example` kembali memakai `MAIL_ENCRYPTION`. `auth`, `filesystems`, `livewire`, dan `database` tetap versi gabungan karena berisi pengaturan modul audit.
+4. Script `composer dev` memakai `concurrently` (serve + queue + vite) karena `php artisan dev` hanya ada di Laravel 13.
+
+Untuk pengembangan berikutnya: jangan pakai sintaks PHP 8.3+ (konstanta bertipe, dll.) atau API khusus Laravel 12/13. Cek cepat dengan PHP 8.2: `php -l` pada file yang diubah dan `php vendor/bin/phpunit`.
 
 ## Menjalankan di lokal (XAMPP)
 
@@ -120,7 +133,7 @@ Semua isian tersimpan otomatis ke server saat kursor pindah dari kolom (indikato
 
 ## Arsitektur
 
-- **Laravel 13** (PHP 8.3+), **Livewire 4** (class-based component) dengan Alpine bawaan Livewire, **Tailwind CSS 4** lewat Vite.
+- **Laravel 11** (PHP 8.2+), **Livewire 4** (class-based component) dengan Alpine bawaan Livewire, **Tailwind CSS 4** lewat Vite.
 - **MariaDB/MySQL**. Tabel: `audit_users`, `audit_companies` (PT + logo), `audits`, `audit_departments`, `checklist_items`, `corrective_actions`, `recap_entries`.
 - PDF: `barryvdh/laravel-dompdf` (dibuat di server, font DejaVu Sans dengan subsetting, sekitar 30 sampai 50 KB per file).
 - Spreadsheet: `spatie/simple-excel` (OpenSpout).
@@ -195,6 +208,13 @@ Tombol "Isi cepat akun demo" di halaman login hanya muncul bila `APP_ENV=local`.
 
 ## Hasil verifikasi
 
+Kembali ke Laravel 11 / PHP 8.2 (23 November 2026), diuji dengan **PHP 8.2.12** (cadangan XAMPP, dengan imagick):
+
+- `php -l` untuk 227 file PHP: tanpa error sintaks.
+- **128 test**, 122 lolos; 6 yang gagal sama dengan sebelumnya (test Breeze sertifikasi, lihat di bawah). Hasil sama di PHP 8.3.36.
+- **Simulasi perintah server**: salinan database sertifikasi (14 tabel, tanpa tabel audit), lalu `php artisan migrate --force` hanya menjalankan 7 migrasi audit, `db:seed --class=AuditInternalSeeder` berhasil. `php artisan optimize` (config, event, route, view cache) berhasil.
+- **Browser sungguhan** (Chrome headless ke server PHP 8.2): login sertifikasi lalu Company, Standard, Certification, Data Client, Dashboard; login audit lalu semua halaman admin dan 6 tahap audit untuk 2 audit contoh, 12 PDF audit dan 3 file Excel, PDF sertifikat dan PDF draft, satu request Livewire (pencarian). Semua 200, tanpa error konsol.
+
 Penggabungan ke `main` (22 November 2026):
 
 - **128 test**, 122 lolos. Yang gagal hanya 6 test bawaan Breeze milik sertifikasi (5 test halaman profil karena route `/profile` memanggil method `edit/update/destroy` yang tidak ada di `CompanyProfileController`, dan 1 test yang mengharapkan redirect ke `/dashboard` padahal login sertifikasi sengaja diarahkan ke `/company`). Keenamnya sudah gagal dengan cara yang sama di `main` sebelum merge.
@@ -208,8 +228,10 @@ Audit Internal sebelum penggabungan (19 dan 20 November 2026): login, otorisasi 
 
 ## Belum teruji / batasan
 
-- **Imagick**: PHP 8.3 di laptop pengembang tidak punya ekstensi `imagick`, jadi halaman daftar sertifikat, verifikasi, dan gambar sertifikat (`/certification/image/{id}`) tidak bisa dibuka langsung di lokal. Di server ekstensi ini wajib ada.
-- Belum dideploy ke server sungguhan setelah penggabungan; versi PHP dan ekstensi server belum dicek.
+- **Laravel 11 sudah tidak menerima perbaikan keamanan.** `composer audit` mencatat 5 advisory untuk `laravel/framework` 11.x, termasuk satu berkategori high (CRLF injection pada rule validasi `email` bawaan) yang baru diperbaiki di Laravel 12.60+ / 13.10+. Aplikasi sertifikasi sebelumnya (Laravel 11.48) juga terkena hal yang sama. Langkah lanjut yang disarankan: naik ke **Laravel 12**, yang masih mendukung PHP 8.2.
+- **Imagick**: PHP 8.3 di laptop pengembang tidak punya ekstensi `imagick`; pengujian PHP 8.2 di atas memakai PHP 8.2.12 yang punya imagick. Gambar sertifikat (`/certification/image/{id}`) juga butuh **Ghostscript** (`gs`) untuk mengubah PDF ke PNG, dan Ghostscript tidak terpasang di laptop ini, jadi halaman itu belum teruji di lokal.
+- **Bug lama sertifikasi (bukan dari penggabungan)**: `CertificationController@show` (`/certification/{id}`) mencari kolom `id_certificate` yang tidak ada (kolomnya `id_certification`), sehingga halaman itu error 500.
+- Belum dideploy ulang ke server sungguhan; versi PHP server persisnya belum diketahui (diasumsikan sama dengan saat aplikasi sertifikasi berjalan, minimal 8.2).
 - Salin ke clipboard baru dicoba di Chrome. Safari/iOS asli dan Firefox belum dicoba.
 - Lighthouse belum diukur.
 - Aplikasi audit butuh JavaScript (Livewire), tanpa JS form tidak berfungsi.

@@ -4,8 +4,6 @@ namespace App\Models;
 
 use App\Enums\CheckResult;
 use Database\Factories\AuditFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,11 +11,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
-#[Fillable(['company_id', 'user_id', 'audit_number', 'audit_date', 'objective', 'final_conclusion'])]
 class Audit extends Model
 {
     /** @use HasFactory<AuditFactory> */
     use HasFactory;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = ['company_id', 'user_id', 'audit_number', 'audit_date', 'objective', 'final_conclusion'];
 
     /**
      * @return array<string, string>
@@ -80,8 +82,7 @@ class Audit extends Model
      *
      * @param  Builder<Audit>  $query
      */
-    #[Scope]
-    protected function visibleTo(Builder $query, AuditUser $user): void
+    public function scopeVisibleTo(Builder $query, AuditUser $user): void
     {
         if (! $user->isAdmin()) {
             $query->whereBelongsTo($user, 'user');
@@ -93,8 +94,7 @@ class Audit extends Model
      *
      * @param  Builder<Audit>  $query
      */
-    #[Scope]
-    protected function withResultCounts(Builder $query): void
+    public function scopeWithResultCounts(Builder $query): void
     {
         $filled = fn (Builder $q) => $q->whereNotNull('question')->where('question', '<>', '');
 

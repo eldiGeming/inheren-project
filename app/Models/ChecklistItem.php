@@ -5,17 +5,20 @@ namespace App\Models;
 use App\Enums\CheckResult;
 use App\Enums\FindingSeverity;
 use Database\Factories\ChecklistItemFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['audit_department_id', 'position', 'question', 'criteria', 'evidence', 'result', 'severity'])]
 class ChecklistItem extends Model
 {
     /** @use HasFactory<ChecklistItemFactory> */
     use HasFactory;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = ['audit_department_id', 'position', 'question', 'criteria', 'evidence', 'result', 'severity'];
 
     /**
      * @return array<string, string>

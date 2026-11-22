@@ -15,11 +15,14 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SetAuditInternalContext
 {
-    public const string GUARD = 'audit';
+    /** @var string */
+    public const GUARD = 'audit';
 
-    public const string LOCALE = 'id';
+    /** @var string */
+    public const LOCALE = 'id';
 
-    public const string TIMEZONE = 'Asia/Jakarta';
+    /** @var string */
+    public const TIMEZONE = 'Asia/Jakarta';
 
     /**
      * @param  Closure(Request): (Response)  $next

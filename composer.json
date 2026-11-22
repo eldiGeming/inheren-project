@@ -6,19 +6,19 @@
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.2",
         "ext-imagick": "*",
         "barryvdh/laravel-dompdf": "^3.1",
         "inertiajs/inertia-laravel": "*",
-        "laravel/framework": "^13.17",
-        "laravel/tinker": "^3.0",
+        "laravel/framework": "^11.45",
+        "laravel/tinker": "^2.10",
         "livewire/livewire": "^4.4",
-        "milon/barcode": "^12.1|^13.0",
+        "milon/barcode": "^12.1",
         "openspout/openspout": "^4.28",
         "setasign/fpdi": "^2.6",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "spatie/pdf-to-image": "*",
-        "spatie/simple-excel": "^3.11",
+        "spatie/simple-excel": "^3.7",
         "tecnickcom/tcpdf": "^6.10"
     },
     "require-dev": {
@@ -26,12 +26,11 @@
         "laravel/boost": "^2.10",
         "laravel/breeze": "^2.3",
         "laravel/pail": "^1.2.5",
-        "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
         "laravel/sail": "^1.26",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^12.5.12"
+        "phpunit/phpunit": "^11.5"
     },
     "autoload": {
         "psr-4": {
@@ -56,7 +55,7 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "@php artisan dev"
+            "npx concurrently -c \"#93c5fd,#c4b5fd,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"npm run dev\" --names=server,queue,vite --kill-others"
         ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
@@ -77,9 +76,6 @@
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi"
         ],
-        "pre-package-uninstall": [
-            "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
-        ],
         "vercel": [
             "npm run build",
             "mkdir -p /vercel/output/static",
@@ -94,6 +90,9 @@
     },
     "config": {
         "optimize-autoloader": true,
+        "platform": {
+            "php": "8.2.0"
+        },
         "preferred-install": "dist",
         "sort-packages": true,
         "allow-plugins": {

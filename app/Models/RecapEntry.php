@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Database\Factories\RecapEntryFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,11 +10,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * A manually entered recap row ("New Input" on the Rekap page), for departments audited outside the app.
  */
-#[Fillable(['audit_id', 'department', 'auditee', 'auditor', 'total', 'sesuai', 'major', 'minor', 'observasi', 'note'])]
 class RecapEntry extends Model
 {
     /** @use HasFactory<RecapEntryFactory> */
     use HasFactory;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = ['audit_id', 'department', 'auditee', 'auditor', 'total', 'sesuai', 'major', 'minor', 'observasi', 'note'];
 
     /**
      * @return array<string, string>

@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Database\Factories\AuditCompanyFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,11 +13,15 @@ use Illuminate\Support\Facades\Storage;
  * The client company of an audit (table audit_companies). Not the certification app's Company model,
  * which keeps its own `companies` table.
  */
-#[Fillable(['name', 'logo_path'])]
 class AuditCompany extends Model
 {
     /** @use HasFactory<AuditCompanyFactory> */
     use HasFactory;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = ['name', 'logo_path'];
 
     protected static function booted(): void
     {
