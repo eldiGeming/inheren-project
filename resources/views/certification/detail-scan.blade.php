@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Verify Certification - {{ $certification->number_certificate }}</title>
-    <link rel="icon" href="{{ asset($certification->company->logo_company) }}" type="image/png">
+    <link rel="icon" href="{{ filled($certification->company->logo_company) ? Storage::url($certification->company->logo_company) : asset('assets/images/logo-abbr.png') }}" type="image/png">
     <style>
         body {
             font-family: Arial, sans-serif;

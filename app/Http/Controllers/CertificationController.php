@@ -194,7 +194,7 @@ class CertificationController extends Controller
     public function show($id)
     {
         $certification = Certification::with(['company', 'type'])
-            ->where('id_certificate', $id)
+            ->where('id_certification', $id)
             ->where('is_deleted', 0)
             ->firstOrFail();
 

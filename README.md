@@ -214,6 +214,7 @@ Kembali ke Laravel 11 / PHP 8.2 (23 November 2026), diuji dengan **PHP 8.2.12** 
 - **128 test**, 122 lolos; 6 yang gagal sama dengan sebelumnya (test Breeze sertifikasi, lihat di bawah). Hasil sama di PHP 8.3.36.
 - **Simulasi perintah server**: salinan database sertifikasi (14 tabel, tanpa tabel audit), lalu `php artisan migrate --force` hanya menjalankan 7 migrasi audit, `db:seed --class=AuditInternalSeeder` berhasil. `php artisan optimize` (config, event, route, view cache) berhasil.
 - **Browser sungguhan** (Chrome headless ke server PHP 8.2): login sertifikasi lalu Company, Standard, Certification, Data Client, Dashboard; login audit lalu semua halaman admin dan 6 tahap audit untuk 2 audit contoh, 12 PDF audit dan 3 file Excel, PDF sertifikat dan PDF draft, satu request Livewire (pencarian). Semua 200, tanpa error konsol.
+- **Bug lama sertifikasi diperbaiki**: halaman publik `/certification/{id}` error 500 karena `CertificationController@show` mencari kolom `id_certificate` (yang benar `id_certification`). View-nya juga berakhiran `.php` biasa sehingga `{{ ... }}` tampil mentah; kini `detail-scan.blade.php`, dan favicon memakai logo company dari storage (atau logo Inheren bila kosong). Test baru: `tests/Feature/CertificationDetailTest.php`.
 
 Penggabungan ke `main` (22 November 2026):
 
@@ -228,9 +229,8 @@ Audit Internal sebelum penggabungan (19 dan 20 November 2026): login, otorisasi 
 
 ## Belum teruji / batasan
 
-- **Laravel 11 sudah tidak menerima perbaikan keamanan.** `composer audit` mencatat 5 advisory untuk `laravel/framework` 11.x, termasuk satu berkategori high (CRLF injection pada rule validasi `email` bawaan) yang baru diperbaiki di Laravel 12.60+ / 13.10+. Aplikasi sertifikasi sebelumnya (Laravel 11.48) juga terkena hal yang sama. Langkah lanjut yang disarankan: naik ke **Laravel 12**, yang masih mendukung PHP 8.2.
+- **Laravel 11 sudah tidak menerima perbaikan keamanan.** `composer audit` mencatat 5 advisory untuk `laravel/framework` 11.x, termasuk satu berkategori high (CRLF injection pada rule validasi `email` bawaan) yang baru diperbaiki di Laravel 12.60+ / 13.10+. Aplikasi sertifikasi sebelumnya (Laravel 11.48) juga terkena hal yang sama. Keputusan 23 November 2026: **tetap di Laravel 11**, versi tidak dinaikkan lagi.
 - **Imagick**: PHP 8.3 di laptop pengembang tidak punya ekstensi `imagick`; pengujian PHP 8.2 di atas memakai PHP 8.2.12 yang punya imagick. Gambar sertifikat (`/certification/image/{id}`) juga butuh **Ghostscript** (`gs`) untuk mengubah PDF ke PNG, dan Ghostscript tidak terpasang di laptop ini, jadi halaman itu belum teruji di lokal.
-- **Bug lama sertifikasi (bukan dari penggabungan)**: `CertificationController@show` (`/certification/{id}`) mencari kolom `id_certificate` yang tidak ada (kolomnya `id_certification`), sehingga halaman itu error 500.
 - Belum dideploy ulang ke server sungguhan; versi PHP server persisnya belum diketahui (diasumsikan sama dengan saat aplikasi sertifikasi berjalan, minimal 8.2).
 - Salin ke clipboard baru dicoba di Chrome. Safari/iOS asli dan Firefox belum dicoba.
 - Lighthouse belum diukur.
