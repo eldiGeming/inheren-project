@@ -1,0 +1,59 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-PoVud8kM.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/audit.css": {
+    "file": "assets/audit-CBDgGetk.css",
+    "name": "audit",
+    "names": [
+      "audit.css"
+    ],
+    "src": "resources/css/audit.css",
+    "isEntry": true,
+    "assets": [
+      "assets/plus-jakarta-sans-400-Dhut76fR.woff2",
+      "assets/plus-jakarta-sans-500-Bf-nb4oT.woff2",
+      "assets/plus-jakarta-sans-600-DLTa1BUW.woff2",
+      "assets/plus-jakarta-sans-700-CfpNZvy6.woff2",
+      "assets/plus-jakarta-sans-800-CusIZhrK.woff2"
+    ]
+  },
+  "resources/fonts/plus-jakarta-sans/plus-jakarta-sans-400.woff2": {
+    "file": "assets/plus-jakarta-sans-400-Dhut76fR.woff2",
+    "src": "resources/fonts/plus-jakarta-sans/plus-jakarta-sans-400.woff2"
+  },
+  "resources/fonts/plus-jakarta-sans/plus-jakarta-sans-500.woff2": {
+    "file": "assets/plus-jakarta-sans-500-Bf-nb4oT.woff2",
+    "src": "resources/fonts/plus-jakarta-sans/plus-jakarta-sans-500.woff2"
+  },
+  "resources/fonts/plus-jakarta-sans/plus-jakarta-sans-600.woff2": {
+    "file": "assets/plus-jakarta-sans-600-DLTa1BUW.woff2",
+    "src": "resources/fonts/plus-jakarta-sans/plus-jakarta-sans-600.woff2"
+  },
+  "resources/fonts/plus-jakarta-sans/plus-jakarta-sans-700.woff2": {
+    "file": "assets/plus-jakarta-sans-700-CfpNZvy6.woff2",
+    "src": "resources/fonts/plus-jakarta-sans/plus-jakarta-sans-700.woff2"
+  },
+  "resources/fonts/plus-jakarta-sans/plus-jakarta-sans-800.woff2": {
+    "file": "assets/plus-jakarta-sans-800-CusIZhrK.woff2",
+    "src": "resources/fonts/plus-jakarta-sans/plus-jakarta-sans-800.woff2"
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-DbC8YKw3.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/audit.js": {
+    "file": "assets/audit-CPbybAHS.js",
+    "name": "audit",
+    "src": "resources/js/audit.js",
+    "isEntry": true
+  }
+}

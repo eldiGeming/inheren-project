@@ -5,5 +5,4 @@
 <title>{{ filled($title ?? null) ? $title.' | ' : '' }}Audit Internal</title>
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
-@fonts
 @vite(['resources/css/audit.css', 'resources/js/audit.js'])

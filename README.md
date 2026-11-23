@@ -15,27 +15,28 @@ Kedua aplikasi berbagi database, session, dan build Vite, tetapi **akunnya terpi
 
 ## Untuk tim deploy: update server dari branch `main`
 
-Kebutuhan server: **PHP 8.2, 8.3, atau 8.4** (sama dengan aplikasi sertifikasi sebelumnya, Laravel 11) dengan ekstensi `imagick` (QR dan gambar sertifikat), `gd`, `pdo_mysql`, `mbstring`, `zip`, `intl`, `fileinfo`, `dom`, `openssl`; Composer; Node 20+ untuk build aset.
+Kebutuhan server: **PHP 8.2, 8.3, atau 8.4** (sama dengan aplikasi sertifikasi sebelumnya, Laravel 11; server inheren.com memakai PHP 8.3) dengan ekstensi `imagick` (QR dan gambar sertifikat), `gd`, `pdo_mysql`, `mbstring`, `zip`, `intl`, `fileinfo`, `dom`, `openssl`; Composer. **Node tidak dibutuhkan di server**: hasil build CSS/JS/font (`public/build`) sudah ikut di repo.
 
 ```bash
 git pull origin main
 composer install --no-dev --optimize-autoloader   # wajib setiap kali composer.lock berubah
-npm ci && npm run build                 # wajib: CSS/JS audit dan halaman auth sertifikasi dari Vite
 php artisan migrate --force             # hanya menambah 7 tabel audit, tabel sertifikasi tidak diubah
 php artisan db:seed --class=AuditInternalSeeder --force   # sekali saja: akun admin audit, password acak dicetak di terminal
 php artisan optimize
 ```
 
-Lalu buka `https://domain/audit-internal`, login sebagai `admin` dengan password dari langkah seeder, dan buat akun auditor dari menu **Akun Auditor**.
+Lalu buka `https://domain/audit-internal`, login sebagai `admin` dengan password dari langkah seeder, dan buat akun auditor dari menu **Akun Auditor**. Semua halaman audit wajib login: membuka `/audit-internal` tanpa login diarahkan ke `/audit-internal/login`. Akun audit terpisah dari akun sertifikasi (akun `users` sertifikasi tidak bisa dipakai di sini).
 
 Catatan:
 
-- `.env` produksi tidak perlu variabel baru. Modul audit selalu berjalan dalam Bahasa Indonesia dan zona waktu Asia/Jakarta, apa pun `APP_LOCALE`/`APP_TIMEZONE` sertifikasi.
+- `.env` produksi tidak perlu variabel baru, tetapi pastikan `APP_ENV=production` dan **`APP_DEBUG=false`**. Dengan `APP_DEBUG=true` setiap error menampilkan path server, potongan kode, dan isi request ke pengunjung. Modul audit selalu berjalan dalam Bahasa Indonesia dan zona waktu Asia/Jakarta, apa pun `APP_LOCALE`/`APP_TIMEZONE` sertifikasi.
 - Logo PT audit disimpan di `public/storage/audit-internal`, sama seperti upload sertifikasi yang langsung ditulis ke `public/storage`. Tidak perlu `storage:link`, cukup folder `public/storage` bisa ditulis oleh PHP.
 - Nama cookie session sama dengan aplikasi sertifikasi sebelumnya, jadi pengguna yang sedang login tidak perlu login ulang.
 - Migrasi audit bisa dibatalkan dengan `php artisan migrate:rollback` (satu batch, hanya menghapus 7 tabel audit).
 
 Bila muncul `Class "Pdo\Mysql" not found` di `config/database.php`: server masih menjalankan kode versi 22 November (Laravel 13, butuh PHP 8.3+) atau `vendor/` belum diperbarui. Jalankan `git pull origin main` lalu `composer install --no-dev --optimize-autoloader` dan `php artisan optimize:clear`, kemudian ulangi `php artisan migrate --force`. Cek versi PHP dengan `php -v`; kalau perintah `php` di SSH berbeda dengan versi PHP website (umum di cPanel), pakai binary versi yang sama, misalnya `/opt/cpanel/ea-php82/root/usr/bin/php artisan migrate --force`.
+
+Bila halaman `/audit-internal/login` menampilkan `Vite manifest not found at: .../public/build/manifest.json`: server masih memakai kode sebelum 23 November 2026, saat `public/build` belum ikut di repo. Jalankan `git pull origin main` lalu `php artisan optimize:clear`, kemudian pastikan file `public/build/manifest.json` ada.
 
 ## Struktur kode
 
@@ -137,7 +138,8 @@ Semua isian tersimpan otomatis ke server saat kursor pindah dari kolom (indikato
 - **MariaDB/MySQL**. Tabel: `audit_users`, `audit_companies` (PT + logo), `audits`, `audit_departments`, `checklist_items`, `corrective_actions`, `recap_entries`.
 - PDF: `barryvdh/laravel-dompdf` (dibuat di server, font DejaVu Sans dengan subsetting, sekitar 30 sampai 50 KB per file).
 - Spreadsheet: `spatie/simple-excel` (OpenSpout).
-- Ikon: Phosphor (MIT), file SVG disalin ke `resources/svg/ph`, dipanggil dengan `<x-icon name="..." />`. Font Plus Jakarta Sans di-host sendiri lewat plugin font Vite.
+- Ikon: Phosphor (MIT), file SVG disalin ke `resources/svg/ph`, dipanggil dengan `<x-icon name="..." />`. Font Plus Jakarta Sans (SIL OFL) di-host sendiri: file woff2 di `resources/fonts/plus-jakarta-sans`, dimuat lewat `@font-face` di `resources/css/audit.css`.
+- **Hasil build Vite (`public/build`) di-commit** karena server cPanel tidak menjalankan `npm run build`. Setiap kali mengubah CSS/JS (`resources/css`, `resources/js`) atau class Tailwind di Blade, jalankan `php artisan view:clear && npm run build` lalu commit `public/build` bersama perubahannya.
 - Laravel Boost terpasang (dev) untuk panduan AI: `CLAUDE.md`, `AGENTS.md`, `.claude/skills`, `.mcp.json`.
 
 File kunci:
@@ -173,7 +175,7 @@ Tombol "Isi cepat akun demo" di halaman login hanya muncul bila `APP_ENV=local`.
 - Nama dan urutan menu audit: `app/Support/AuditSteps.php`.
 - Kalimat catatan otomatis rekap: `AuditReport::autoNote()`.
 - Kop dan isi PDF: `resources/views/pdf/*.blade.php`.
-- Warna dan gaya: token di `resources/css/audit.css` lalu `npm run build`.
+- Warna dan gaya: token di `resources/css/audit.css` lalu `npm run build`, dan commit folder `public/build` (server tidak mem-build sendiri).
 - Kolom template Excel: `ChecklistSpreadsheet::HEADER` (kolom dibaca berdasarkan posisi: No, Pertanyaan, Catatan, Hasil, Kategori).
 
 ## Penyimpangan dari prototype / referensi (dan alasannya)
@@ -208,6 +210,11 @@ Tombol "Isi cepat akun demo" di halaman login hanya muncul bila `APP_ENV=local`.
 
 ## Hasil verifikasi
 
+Perbaikan login audit di server (23 November 2026). Di inheren.com (PHP 8.3.37, Laravel 11.57.1) `/audit-internal/login` error 500 `ViteManifestNotFoundException`, karena `public/build` di-gitignore dan server tidak menjalankan `npm run build`. Selain itu directive `@fonts` (plugin font Vite) hanya ada di Laravel 13, sehingga di Laravel 11 tercetak sebagai teks dan font tidak termuat. Perbaikan: `public/build` ikut di-commit, font dimuat lewat `@font-face` biasa.
+
+- Error server direproduksi persis pada clone bersih `main` (tanpa `public/build`, `composer install --no-dev`, `APP_ENV=production`).
+- Setelah perbaikan, clone bersih dengan langkah deploy yang sama (tanpa Node/npm): HASIL_VERIFIKASI_23NOV
+
 Kembali ke Laravel 11 / PHP 8.2 (23 November 2026), diuji dengan **PHP 8.2.12** (cadangan XAMPP, dengan imagick):
 
 - `php -l` untuk 227 file PHP: tanpa error sintaks.
@@ -231,7 +238,7 @@ Audit Internal sebelum penggabungan (19 dan 20 November 2026): login, otorisasi 
 
 - **Laravel 11 sudah tidak menerima perbaikan keamanan.** `composer audit` mencatat 5 advisory untuk `laravel/framework` 11.x, termasuk satu berkategori high (CRLF injection pada rule validasi `email` bawaan) yang baru diperbaiki di Laravel 12.60+ / 13.10+. Aplikasi sertifikasi sebelumnya (Laravel 11.48) juga terkena hal yang sama. Keputusan 23 November 2026: **tetap di Laravel 11**, versi tidak dinaikkan lagi.
 - **Imagick**: PHP 8.3 di laptop pengembang tidak punya ekstensi `imagick`; pengujian PHP 8.2 di atas memakai PHP 8.2.12 yang punya imagick. Gambar sertifikat (`/certification/image/{id}`) juga butuh **Ghostscript** (`gs`) untuk mengubah PDF ke PNG, dan Ghostscript tidak terpasang di laptop ini, jadi halaman itu belum teruji di lokal.
-- Belum dideploy ulang ke server sungguhan; versi PHP server persisnya belum diketahui (diasumsikan sama dengan saat aplikasi sertifikasi berjalan, minimal 8.2).
+- Perbaikan 23 November 2026 belum dicoba di server sungguhan (diuji pada clone bersih di laptop dengan PHP 8.3.36, server memakai 8.3.37).
 - Salin ke clipboard baru dicoba di Chrome. Safari/iOS asli dan Firefox belum dicoba.
 - Lighthouse belum diukur.
 - Aplikasi audit butuh JavaScript (Livewire), tanpa JS form tidak berfungsi.

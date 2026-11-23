@@ -17,6 +17,50 @@
 @source '../../vendor/livewire/livewire/src/Features/SupportPagination/views/*.blade.php';
 
 /*
+ * Plus Jakarta Sans (SIL OFL), self-hosted latin subset. Plain @font-face instead of the Vite font plugin,
+ * because its @fonts Blade directive only exists in Laravel 13.
+ */
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/plus-jakarta-sans/plus-jakarta-sans-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/plus-jakarta-sans/plus-jakarta-sans-500.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/plus-jakarta-sans/plus-jakarta-sans-600.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/plus-jakarta-sans/plus-jakarta-sans-700.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url('../fonts/plus-jakarta-sans/plus-jakarta-sans-800.woff2') format('woff2');
+}
+
+/*
  * Design tokens.
  * Brand navy comes from the client reference (#0f294a). Neutrals are Tailwind slate (cool, matches navy).
  * Shape rule: controls (buttons, inputs, switch) 8px radius or less, surfaces (cards, sheets, modals) 12px.
