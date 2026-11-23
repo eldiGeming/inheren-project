@@ -21,10 +21,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (app()->environment('production')) {
-            app()->useStoragePath('/tmp');
-        }
-
         // Livewire updates of /audit-internal pages go to Livewire's own endpoint; re-run the audit
         // context there too (audit guard, Indonesian locale, Jakarta time).
         Livewire::addPersistentMiddleware([SetAuditInternalContext::class]);
