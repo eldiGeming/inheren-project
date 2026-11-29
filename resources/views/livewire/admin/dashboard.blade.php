@@ -7,18 +7,18 @@
         <p class="text-sm font-medium text-slate-600">Data per {{ $today->translatedFormat('d F Y') }}</p>
     </div>
 
-    <x-stat-strip class="mt-6 md:grid-cols-3 xl:grid-cols-6" :stats="[
-        ['label' => 'Jumlah PT', 'value' => $companiesCount, 'hint' => $auditsCount.' audit tercatat'],
-        ['label' => 'Akun auditor', 'value' => $auditorsCount, 'hint' => $activeAuditorsCount.' akun aktif'],
-        ['label' => 'Rata-rata kepatuhan', 'value' => $averageCompliance === null ? '-' : $averageCompliance.'%', 'hint' => 'Audit terbaru setiap PT'],
-        ['label' => 'CAR terbuka', 'value' => $openCount, 'tone' => 'text-brand-900', 'hint' => 'Dari '.$findingsCount.' CAR'],
-        ['label' => 'CAR lewat target', 'value' => $overdueCount, 'tone' => 'text-red-700', 'hint' => 'Target sudah lewat'],
-        ['label' => 'CAR selesai', 'value' => $closedCount, 'tone' => 'text-emerald-700', 'hint' => $findingsCount > 0 ? round($closedCount / $findingsCount * 100).'% dari semua CAR' : 'Belum ada CAR'],
+    <x-stat-strip class="mt-6 md:grid-cols-3 min-[1400px]:grid-cols-6" :stats="[
+        ['label' => 'Jumlah PT', 'value' => $companiesCount, 'hint' => $auditsCount.' audit tercatat', 'href' => route('audit.audits.index')],
+        ['label' => 'Akun auditor', 'value' => $auditorsCount, 'hint' => $activeAuditorsCount.' akun aktif', 'href' => route('audit.admin.auditors')],
+        ['label' => 'Rata-rata kepatuhan', 'value' => $averageCompliance === null ? '-' : $averageCompliance.'%', 'hint' => 'Audit terbaru setiap PT', 'href' => '#peringkat'],
+        ['label' => 'CAR terbuka', 'value' => $openCount, 'tone' => 'text-brand-900', 'hint' => 'Dari '.$findingsCount.' CAR', 'href' => route('audit.admin.cars', ['status' => 'terbuka'])],
+        ['label' => 'CAR lewat target', 'value' => $overdueCount, 'tone' => 'text-red-700', 'hint' => 'Target sudah lewat', 'href' => route('audit.admin.cars', ['status' => 'lewat-target'])],
+        ['label' => 'CAR selesai', 'value' => $closedCount, 'tone' => 'text-emerald-700', 'hint' => $findingsCount > 0 ? round($closedCount / $findingsCount * 100).'% dari semua CAR' : 'Belum ada CAR', 'href' => route('audit.admin.cars', ['status' => 'selesai'])],
     ]" />
 
-    {{-- Two independent columns so no card is stretched to its neighbour's height. Phones read top to bottom: status, follow-up, workload, ranking. --}}
-    <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
-        <div class="space-y-5 xl:col-span-7">
+    {{-- Two columns whose bottom edges line up on wide screens: the last card of each column takes up the slack. Phones read top to bottom: status, follow-up, ranking, best PT. --}}
+    <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-12">
+        <div class="flex flex-col gap-5 xl:col-span-7">
             {{-- CAR follow-up status + findings per category --}}
             <section class="card p-5 sm:p-6" aria-labelledby="progress-title">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -71,7 +71,7 @@
             </section>
 
             {{-- Nearest CAR target dates --}}
-            <section class="card flex flex-col" aria-labelledby="followup-title">
+            <section class="card flex flex-col xl:flex-1" aria-labelledby="followup-title">
                 <div class="border-b border-slate-200 p-5">
                     <h2 id="followup-title" class="text-base font-bold text-brand-900">Tindak lanjut terdekat</h2>
                     <p class="mt-0.5 text-sm text-slate-600">CAR terbuka, diurutkan dari tanggal target paling awal.</p>
@@ -113,55 +113,11 @@
                     </ol>
                 @endif
             </section>
-
-            {{-- Auditor workload --}}
-            <section class="card" aria-labelledby="workload-title">
-                <div class="flex items-center justify-between gap-3 border-b border-slate-200 p-5">
-                    <div>
-                        <h2 id="workload-title" class="text-base font-bold text-brand-900">Beban kerja auditor</h2>
-                        <p class="mt-0.5 text-sm text-slate-600">Yang paling banyak CAR lewat target di atas.</p>
-                    </div>
-                    <a href="{{ route('audit.admin.auditors') }}" wire:navigate class="btn btn-sm btn-secondary shrink-0">Akun auditor</a>
-                </div>
-                @if ($workload->isEmpty())
-                    <x-empty-state icon="users" title="Belum ada akun auditor" />
-                @else
-                    <div class="relative overflow-x-auto">
-                        <table class="data-table min-w-[420px]">
-                            <thead>
-                                <tr>
-                                    <th>Auditor</th>
-                                    <th class="text-center">Audit</th>
-                                    <th class="text-center">CAR terbuka</th>
-                                    <th class="text-center">Lewat target</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($workload as $row)
-                                    <tr wire:key="work-{{ $row['user']->id }}">
-                                        <td>
-                                            <p class="font-bold text-slate-900">{{ $row['user']->name }}</p>
-                                            <p class="text-xs text-slate-600">
-                                                {{ $row['user']->is_active ? 'Aktif' : 'Nonaktif' }},
-                                                {{ $row['lastActivity'] ? 'terakhir '.$row['lastActivity']->diffForHumans() : 'belum ada audit' }}
-                                            </p>
-                                        </td>
-                                        <td class="text-center font-semibold tabular-nums">{{ $row['audits'] }}</td>
-                                        <td class="text-center font-semibold tabular-nums">{{ $row['open'] }}</td>
-                                        <td @class(['text-center font-bold tabular-nums', 'text-red-700' => $row['overdue'] > 0, 'text-slate-500' => $row['overdue'] === 0])>{{ $row['overdue'] }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @endif
-            </section>
-
         </div>
 
-        <div class="space-y-5 xl:col-span-5">
+        <div class="flex flex-col gap-5 xl:col-span-5">
             {{-- Ranking --}}
-            <section class="card" aria-labelledby="rank-title">
+            <section id="peringkat" class="card scroll-mt-20" aria-labelledby="rank-title">
                 <div class="border-b border-slate-200 p-5">
                     <h2 id="rank-title" class="text-base font-bold text-brand-900">Peringkat kepatuhan PT</h2>
                     <p class="mt-0.5 text-sm text-slate-600">Berdasarkan audit terbaru setiap perusahaan.</p>
@@ -194,57 +150,103 @@
                 @endif
             </section>
 
-            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-1">
-                {{-- Best company --}}
-                <section class="rounded-xl bg-brand-900 p-6 text-white" aria-labelledby="best-title">
-                    <p id="best-title" class="text-sm font-semibold text-brand-200">PT hasil audit terbaik</p>
-                    @if ($best)
-                        <p class="mt-3 text-xl leading-tight font-extrabold">{{ $best->company->name }}</p>
-                        <p class="mt-1 text-sm text-brand-200">{{ $best->audit_number ?: 'Tanpa no. audit' }}, {{ $best->audit_date?->translatedFormat('d F Y') ?? 'tanpa tanggal' }}</p>
-                        <div class="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3">
-                            <div>
-                                <p class="text-5xl font-extrabold">{{ $best->compliance() }}<span class="text-2xl text-brand-200">%</span></p>
-                                <p class="text-sm text-brand-200">Kepatuhan</p>
-                            </div>
-                            <dl class="grid grid-cols-2 gap-x-6 gap-y-1 pb-1 text-sm whitespace-nowrap">
-                                <dt class="text-brand-200">Item diperiksa</dt><dd class="font-bold tabular-nums">{{ $best->items_total }}</dd>
-                                <dt class="text-brand-200">Sesuai</dt><dd class="font-bold tabular-nums">{{ $best->items_sesuai }}</dd>
-                                <dt class="text-brand-200">CAR</dt><dd class="font-bold tabular-nums">{{ $best->items_findings }}</dd>
-                            </dl>
+            {{-- Best company --}}
+            <section class="rounded-xl bg-brand-900 p-6 text-white xl:flex-1" aria-labelledby="best-title">
+                <p id="best-title" class="text-sm font-semibold text-brand-200">PT hasil audit terbaik</p>
+                @if ($best)
+                    <p class="mt-3 text-xl leading-tight font-extrabold">{{ $best->company->name }}</p>
+                    <p class="mt-1 text-sm text-brand-200">{{ $best->audit_number ?: 'Tanpa no. audit' }}, {{ $best->audit_date?->translatedFormat('d F Y') ?? 'tanpa tanggal' }}</p>
+                    <div class="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3">
+                        <div>
+                            <p class="text-5xl font-extrabold">{{ $best->compliance() }}<span class="text-2xl text-brand-200">%</span></p>
+                            <p class="text-sm text-brand-200">Kepatuhan</p>
                         </div>
-                        <a href="{{ route('audit.audits.conclusion', $best) }}" wire:navigate class="btn btn-sm mt-5 bg-white text-brand-900 hover:bg-slate-100">
-                            Lihat kesimpulan audit
-                            <x-icon name="arrow-right" class="size-4" />
-                        </a>
-                    @else
-                        <p class="mt-3 text-sm text-brand-100">Belum ada audit dengan item yang sudah diperiksa.</p>
-                    @endif
-                </section>
-
-                {{-- Audits per month: one series, so the title names it and no legend is needed. --}}
-                <section class="card p-5 sm:p-6" aria-labelledby="monthly-title">
-                    <h2 id="monthly-title" class="text-base font-bold text-brand-900">Audit per bulan</h2>
-                    <p class="mt-0.5 text-sm text-slate-600">Menurut tanggal audit, 6 bulan terakhir.</p>
-                    @php $maxMonthly = max(1, $auditsPerMonth->max('count')); @endphp
-                    <div class="mt-4 grid grid-cols-6 items-end gap-2 border-b border-slate-300" style="height: 8.5rem">
-                        @foreach ($auditsPerMonth as $row)
-                            <div class="flex h-full flex-col items-center justify-end gap-1" title="{{ $row['month']->translatedFormat('F Y') }}: {{ $row['count'] }} audit">
-                                <span @class(['text-xs font-bold tabular-nums', 'text-slate-900' => $row['count'] > 0, 'text-slate-500' => $row['count'] === 0])>{{ $row['count'] }}</span>
-                                @if ($row['count'] > 0)
-                                    <span class="block h-(--bar) w-full max-w-9 rounded-t-[4px] bg-brand-700" style="--bar: {{ $row['count'] / $maxMonthly * 100 }}%"></span>
-                                @endif
-                            </div>
-                        @endforeach
+                        <dl class="grid grid-cols-2 gap-x-6 gap-y-1 pb-1 text-sm whitespace-nowrap">
+                            <dt class="text-brand-200">Item diperiksa</dt><dd class="font-bold tabular-nums">{{ $best->items_total }}</dd>
+                            <dt class="text-brand-200">Sesuai</dt><dd class="font-bold tabular-nums">{{ $best->items_sesuai }}</dd>
+                            <dt class="text-brand-200">CAR</dt><dd class="font-bold tabular-nums">{{ $best->items_findings }}</dd>
+                        </dl>
                     </div>
-                    <div class="mt-1.5 grid grid-cols-6 gap-2 text-center text-xs text-slate-600">
-                        @foreach ($auditsPerMonth as $row)
-                            <span @class(['font-bold text-slate-900' => $loop->last])>{{ $row['month']->translatedFormat('M') }}</span>
-                        @endforeach
-                    </div>
-                </section>
-            </div>
-
+                    <a href="{{ route('audit.audits.conclusion', $best) }}" wire:navigate class="btn btn-sm mt-5 bg-white text-brand-900 hover:bg-slate-100">
+                        Lihat kesimpulan audit
+                        <x-icon name="arrow-right" class="size-4" />
+                    </a>
+                @else
+                    <p class="mt-3 text-sm text-brand-100">Belum ada audit dengan item yang sudah diperiksa.</p>
+                @endif
+            </section>
         </div>
+    </div>
+
+    {{--
+        Auditor workload and audits per month share one row with equal heights, so their top and bottom
+        edges line up (client feedback 2026-11-29). The chart grows with the row when the table is taller.
+    --}}
+    <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-12">
+        {{-- Auditor workload --}}
+        <section class="card xl:col-span-7" aria-labelledby="workload-title">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-200 p-5">
+                <div>
+                    <h2 id="workload-title" class="text-base font-bold text-brand-900">Beban kerja auditor</h2>
+                    <p class="mt-0.5 text-sm text-slate-600">Yang paling banyak CAR lewat target di atas.</p>
+                </div>
+                <a href="{{ route('audit.admin.auditors') }}" wire:navigate class="btn btn-sm btn-secondary shrink-0">Akun auditor</a>
+            </div>
+            @if ($workload->isEmpty())
+                <x-empty-state icon="users" title="Belum ada akun auditor" />
+            @else
+                <div class="relative overflow-x-auto">
+                    <table class="data-table min-w-[420px]">
+                        <thead>
+                            <tr>
+                                <th>Auditor</th>
+                                <th class="text-center">Audit</th>
+                                <th class="text-center">CAR terbuka</th>
+                                <th class="text-center">Lewat target</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($workload as $row)
+                                <tr wire:key="work-{{ $row['user']->id }}">
+                                    <td>
+                                        <p class="font-bold text-slate-900">{{ $row['user']->name }}</p>
+                                        <p class="text-xs text-slate-600">
+                                            {{ $row['user']->is_active ? 'Aktif' : 'Nonaktif' }},
+                                            {{ $row['lastActivity'] ? 'terakhir '.$row['lastActivity']->diffForHumans() : 'belum ada audit' }}
+                                        </p>
+                                    </td>
+                                    <td class="text-center font-semibold tabular-nums">{{ $row['audits'] }}</td>
+                                    <td class="text-center font-semibold tabular-nums">{{ $row['open'] }}</td>
+                                    <td @class(['text-center font-bold tabular-nums', 'text-red-700' => $row['overdue'] > 0, 'text-slate-500' => $row['overdue'] === 0])>{{ $row['overdue'] }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </section>
+
+        {{-- Audits per month: one series, so the title names it and no legend is needed. --}}
+        <section class="card flex flex-col p-5 sm:p-6 xl:col-span-5" aria-labelledby="monthly-title">
+            <h2 id="monthly-title" class="text-base font-bold text-brand-900">Audit per bulan</h2>
+            <p class="mt-0.5 text-sm text-slate-600">Menurut tanggal audit, 6 bulan terakhir.</p>
+            @php $maxMonthly = max(1, $auditsPerMonth->max('count')); @endphp
+            <div class="mt-4 grid min-h-28 flex-1 grid-cols-6 items-end gap-2 border-b border-slate-300">
+                @foreach ($auditsPerMonth as $row)
+                    <div class="flex h-full flex-col items-center justify-end gap-1" title="{{ $row['month']->translatedFormat('F Y') }}: {{ $row['count'] }} audit">
+                        <span @class(['text-xs font-bold tabular-nums', 'text-slate-900' => $row['count'] > 0, 'text-slate-500' => $row['count'] === 0])>{{ $row['count'] }}</span>
+                        @if ($row['count'] > 0)
+                            <span class="block h-(--bar) w-full max-w-9 rounded-t-[4px] bg-brand-700" style="--bar: {{ $row['count'] / $maxMonthly * 100 }}%"></span>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+            <div class="mt-1.5 grid grid-cols-6 gap-2 text-center text-xs text-slate-600">
+                @foreach ($auditsPerMonth as $row)
+                    <span @class(['font-bold text-slate-900' => $loop->last])>{{ $row['month']->translatedFormat('M') }}</span>
+                @endforeach
+            </div>
+        </section>
     </div>
 
     {{-- Recent audits --}}

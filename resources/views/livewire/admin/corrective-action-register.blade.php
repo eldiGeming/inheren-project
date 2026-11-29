@@ -4,14 +4,25 @@
             <h1 class="text-2xl font-extrabold tracking-tight text-brand-900">CAR</h1>
             <p class="mt-1 text-sm text-slate-600">Lihat detail dokumen CAR (bagian A sampai E) atau hapus temuan CAR per perusahaan.</p>
         </div>
-        <div class="w-full sm:w-72">
-            <label for="pt-filter" class="field-label">Filter PT</label>
-            <select id="pt-filter" wire:model.live="companyId" class="field">
-                <option value="">Semua PT</option>
-                @foreach ($companies as $company)
-                    <option value="{{ $company->id }}">{{ $company->name }}</option>
-                @endforeach
-            </select>
+        <div class="grid w-full gap-3 sm:w-auto sm:grid-cols-[18rem_11rem]">
+            <div>
+                <label for="pt-filter" class="field-label">Filter PT</label>
+                <select id="pt-filter" wire:model.live="companyId" class="field">
+                    <option value="">Semua PT</option>
+                    @foreach ($companies as $company)
+                        <option value="{{ $company->id }}">{{ $company->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="status-filter" class="field-label">Status</label>
+                <select id="status-filter" wire:model.live="status" class="field">
+                    <option value="">Semua status</option>
+                    @foreach (\App\Livewire\Admin\CorrectiveActionRegister::STATUS_FILTERS as $value => $label)
+                        <option value="{{ $value }}">{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
         </div>
     </div>
 
@@ -60,7 +71,11 @@
             </section>
         @empty
             <x-empty-state icon="check-circle" title="Tidak ada dokumen CAR" class="card">
-                Belum ada temuan Tidak Sesuai{{ $companyId ? ' pada PT ini' : '' }}.
+                @if ($statusLabel)
+                    Tidak ada CAR berstatus {{ Str::lower($statusLabel) }}{{ $companyId ? ' pada PT ini' : '' }}.
+                @else
+                    Belum ada temuan Tidak Sesuai{{ $companyId ? ' pada PT ini' : '' }}.
+                @endif
             </x-empty-state>
         @endforelse
     </div>

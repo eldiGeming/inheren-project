@@ -2,12 +2,14 @@
 
 namespace App\Livewire\Admin;
 
+use App\Enums\CarProgress;
 use App\Enums\CheckResult;
 use App\Models\Audit;
 use App\Models\AuditCompany;
 use App\Models\ChecklistItem;
 use App\Support\AuditReport;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -20,12 +22,32 @@ use Livewire\Component;
 #[Title('CAR')]
 class CorrectiveActionRegister extends Component
 {
+    /**
+     * Follow-up filters, keyed by their URL value. The dashboard figures link here with one of them.
+     */
+    public const STATUS_FILTERS = [
+        'terbuka' => 'Terbuka',
+        'lewat-target' => 'Lewat target',
+        'selesai' => 'Selesai',
+    ];
+
     #[Url(as: 'pt', except: null)]
     public ?int $companyId = null;
+
+    #[Url(as: 'status', except: null)]
+    public ?string $status = null;
 
     public bool $showDetail = false;
 
     public ?int $viewingItemId = null;
+
+    /**
+     * "Semua status" sends an empty string; keep it out of the URL.
+     */
+    public function updatedStatus(): void
+    {
+        $this->status = isset(self::STATUS_FILTERS[$this->status ?? '']) ? $this->status : null;
+    }
 
     public function view(int $itemId): void
     {
@@ -58,8 +80,17 @@ class CorrectiveActionRegister extends Component
             ->orderByDesc('id')
             ->get();
 
+        $status = isset(self::STATUS_FILTERS[$this->status ?? '']) ? $this->status : null;
+        $today = Carbon::today();
+
         $groups = $audits
-            ->map(fn (Audit $audit): array => ['audit' => $audit, 'findings' => (new AuditReport($audit))->findings()])
+            ->map(fn (Audit $audit): array => [
+                'audit' => $audit,
+                'findings' => (new AuditReport($audit))->findings()
+                    ->filter(fn (array $finding): bool => $this->matchesStatus($finding, $status, $today))
+                    ->values(),
+            ])
+            ->filter(fn (array $entry): bool => $entry['findings']->isNotEmpty())
             ->groupBy(fn (array $entry): int => $entry['audit']->company_id);
 
         $viewing = $this->viewingItemId === null ? null : $groups->flatten(1)
@@ -70,6 +101,27 @@ class CorrectiveActionRegister extends Component
             'groups' => $groups,
             'companies' => AuditCompany::query()->whereHas('audits')->orderBy('name')->get(['id', 'name']),
             'viewing' => $viewing,
+            'statusLabel' => $status === null ? null : self::STATUS_FILTERS[$status],
         ]);
+    }
+
+    /**
+     * Same follow-up states as the dashboard figures (CarProgress), so a figure and its list always agree.
+     *
+     * @param  array<string, mixed>  $finding
+     */
+    private function matchesStatus(array $finding, ?string $status, Carbon $today): bool
+    {
+        if ($status === null) {
+            return true;
+        }
+
+        $progress = CarProgress::of($finding['action'], $today);
+
+        return match ($status) {
+            'terbuka' => $progress !== CarProgress::Closed,
+            'lewat-target' => $progress === CarProgress::Overdue,
+            'selesai' => $progress === CarProgress::Closed,
+        };
     }
 }

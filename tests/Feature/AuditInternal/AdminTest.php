@@ -255,6 +255,40 @@ class AdminTest extends AuditInternalTestCase
     }
 
     #[Test]
+    public function the_car_register_lists_the_same_cars_the_dashboard_figures_count(): void
+    {
+        $this->travelTo('2026-11-20 09:00');
+        $department = AuditDepartment::factory()->for(Audit::factory())->create();
+        $finding = fn () => ChecklistItem::factory()->finding()->for($department, 'department')->create();
+
+        $overdue = CorrectiveAction::factory()->for($finding(), 'item')->create(['correction_due_date' => '2026-11-18', 'prevention_due_date' => null]);
+        $closed = CorrectiveAction::factory()->for($finding(), 'item')->create(['status' => CarStatus::Closed]);
+        $notPlanned = $finding();
+
+        $listed = fn (?string $status): array => Livewire::actingAs($this->admin)
+            ->test(CorrectiveActionRegister::class, ['status' => $status])
+            ->instance()->render()->getData()['groups']
+            ->flatten(1)->flatMap(fn (array $entry) => $entry['findings'])
+            ->map(fn (array $finding): int => $finding['item']->id)->sort()->values()->all();
+
+        $this->assertSame([$overdue->checklist_item_id, $notPlanned->id], $listed('terbuka'));
+        $this->assertSame([$overdue->checklist_item_id], $listed('lewat-target'));
+        $this->assertSame([$closed->checklist_item_id], $listed('selesai'));
+        $this->assertCount(3, $listed('tidak-dikenal'));
+    }
+
+    #[Test]
+    public function the_dashboard_figures_link_to_the_pages_behind_them(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('audit.admin.dashboard'))
+            ->assertOk()
+            ->assertSee(route('audit.admin.cars', ['status' => 'lewat-target']), false)
+            ->assertSee(route('audit.admin.auditors'), false)
+            ->assertSee('href="#peringkat"', false);
+    }
+
+    #[Test]
     public function the_car_register_can_be_filtered_by_company(): void
     {
         $shown = $this->auditWithResults(AuditCompany::factory()->create(['name' => 'PT Ditampilkan']), sesuai: 0, findings: 1, date: '2026-11-01');
