@@ -35,6 +35,8 @@ class DocumentExportTest extends AuditInternalTestCase
         $this->actingAs($this->audit->user);
 
         foreach ([
+            route('audit.audits.pdf.auditee', $this->audit),
+            route('audit.audits.pdf.auditor', $this->audit),
             route('audit.audits.pdf.inspection', [$this->audit, $this->department]),
             route('audit.audits.pdf.car', $this->audit),
             route('audit.audits.pdf.recap', $this->audit),

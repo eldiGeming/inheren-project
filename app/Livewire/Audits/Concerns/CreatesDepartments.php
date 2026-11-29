@@ -48,6 +48,8 @@ trait CreatesDepartments
             'name' => trim($validated['newDepartmentName']),
             'auditee' => $validated['newDepartmentAuditee'] ?: null,
             'auditor' => $validated['newDepartmentAuditor'] ?: null,
+            'auditee_date' => $this->audit->audit_date,
+            'auditor_date' => $this->audit->audit_date,
             'criteria' => [''],
         ]);
 

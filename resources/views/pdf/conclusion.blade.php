@@ -4,13 +4,18 @@
     @include('pdf.partials.kop', [
         'kicker' => 'Laporan eksekutif hasil audit internal',
         'title' => 'Kesimpulan Audit Internal',
-        'lines' => [
-            'Client: <b>'.e($audit->company->name).'</b>, no. audit: <b>'.e($audit->audit_number ?: '-').'</b>, tanggal: <b>'.e($audit->audit_date?->translatedFormat('d F Y') ?? '-').'</b>',
-            'Tujuan audit: '.e($audit->objective ?: '-'),
-            'Criteria acuan: <b>'.e($criteria).'</b>',
+        'meta' => [
+            'Client' => $audit->company->name,
+            'No. audit' => $audit->audit_number ?: '-',
+            'Tanggal' => $audit->audit_date?->translatedFormat('d F Y') ?? '-',
         ],
         'logo' => $logo,
     ])
+
+    @include('pdf.partials.meta', ['body' => true, 'rows' => [
+        'Tujuan audit' => $audit->objective ?: '-',
+        'Criteria acuan' => $criteria,
+    ]])
 
     <div class="heading"><span class="num">I</span> Rekapitulasi hasil audit seluruh departemen <span class="muted" style="text-transform: none; font-weight: normal;">(kepatuhan keseluruhan {{ $totals['compliance'] }}%)</span></div>
     @include('pdf.partials.recap-table', ['noteHeading' => 'Catatan departemen'])
@@ -29,14 +34,29 @@
                 <span class="pill {{ ($action?->status ?? \App\Enums\CarStatus::Open)->value }}" style="margin-left: 2px;">{{ ($action?->status ?? \App\Enums\CarStatus::Open)->label() }}</span>
             </div>
             <div class="section-body">
-                <div><b>Poin pemeriksaan:</b> {{ $item->question }}</div>
-                <div><b>Bukti objektif:</b> {{ $item->evidence ?: '-' }}</div>
-                <div><b>Akar masalah:</b> {{ $action?->root_cause ?: '-' }}</div>
-                <table style="width: 100%; margin-top: 3px;"><tr>
-                    <td style="width: 50%; vertical-align: top; padding-right: 6px;"><b>C. Koreksi:</b> {{ $action?->correction ?: '-' }}<br><span class="muted">PIC {{ $action?->correction_pic ?: '-' }}, target {{ $action?->correction_due_date?->translatedFormat('d M Y') ?? '-' }}</span></td>
-                    <td style="width: 50%; vertical-align: top;"><b>D. Pencegahan:</b> {{ $action?->prevention ?: '-' }}<br><span class="muted">PIC {{ $action?->prevention_pic ?: '-' }}, target {{ $action?->prevention_due_date?->translatedFormat('d M Y') ?? '-' }}</span></td>
+                @include('pdf.partials.meta', ['body' => true, 'rows' => [
+                    'Poin pemeriksaan' => $item->question,
+                    'Bukti objektif' => $item->evidence ?: '-',
+                    'Akar masalah' => $action?->root_cause ?: '-',
+                ]])
+                <table style="width: 100%; margin: 3px 0;"><tr>
+                    @foreach ([
+                        ['C. Tindakan koreksi', $action?->correction, $action?->correction_pic, $action?->correction_due_date],
+                        ['D. Tindakan perbaikan', $action?->prevention, $action?->prevention_pic, $action?->prevention_due_date],
+                    ] as [$heading, $text, $pic, $due])
+                        <td style="width: 50%; vertical-align: top; {{ $loop->first ? 'padding-right: 6px;' : '' }}">
+                            <div class="b">{{ $heading }}</div>
+                            <div class="pre">{{ $text ?: '-' }}</div>
+                            @include('pdf.partials.meta', ['body' => true, 'rows' => [
+                                'PIC' => $pic ?: '-',
+                                'Target' => $due?->translatedFormat('d M Y') ?? '-',
+                            ]])
+                        </td>
+                    @endforeach
                 </tr></table>
-                <div style="margin-top: 3px;"><b>Verifikasi:</b> {{ $action?->verification_note ?: 'Menunggu verifikasi tindak lanjut.' }}</div>
+                @include('pdf.partials.meta', ['body' => true, 'rows' => [
+                    'Verifikasi' => $action?->verification_note ?: 'Menunggu verifikasi tindak lanjut.',
+                ]])
             </div>
         </div>
     @empty

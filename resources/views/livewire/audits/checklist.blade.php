@@ -109,11 +109,9 @@
         <section class="card mt-5 p-4 sm:p-6" aria-labelledby="chk-items">
             <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <h2 id="chk-items" class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-base font-bold text-brand-900">
-                        Daftar item pemeriksaan
-                        <span class="text-sm font-medium text-slate-500 tabular-nums">{{ $filledCount }} pertanyaan terisi</span>
-                    </h2>
-                    <p class="mt-1 text-sm text-slate-600">Tulis pertanyaannya dulu. Catatan dan hasil pemeriksaan diisi saat audit berlangsung.</p>
+                    <h2 id="chk-items" class="text-base font-bold text-brand-900">Daftar pertanyaan</h2>
+                    <p class="mt-0.5 text-sm font-semibold text-slate-600 tabular-nums">{{ $filledCount }} pertanyaan terisi</p>
+                    <p class="mt-1 text-sm text-slate-600">Cukup tulis pertanyaannya di sini. Catatan dan hasil pemeriksaan diisi di Daftar Periksa.</p>
                 </div>
                 <div class="flex shrink-0 flex-wrap gap-2">
                     <button type="button" wire:click="addItems(1)" class="btn btn-sm btn-add"><x-icon name="plus" class="size-4" />Tambah item</button>
@@ -122,7 +120,7 @@
                 </div>
             </div>
 
-            @include('livewire.audits.partials.items-table', ['withCriteria' => false])
+            @include('livewire.audits.partials.items-table', ['withCriteria' => false, 'withResults' => false])
         </section>
 
         <x-audit.step-nav :audit="$audit" current="checklist" />

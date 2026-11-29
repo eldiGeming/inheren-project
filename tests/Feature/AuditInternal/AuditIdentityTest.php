@@ -159,6 +159,51 @@ class AuditIdentityTest extends AuditInternalTestCase
     }
 
     #[Test]
+    public function auditee_and_auditor_each_keep_their_own_position_date_and_time(): void
+    {
+        $audit = Audit::factory()->create();
+        $department = AuditDepartment::factory()->for($audit)->create();
+
+        Livewire::actingAs($audit->user)->test(Identity::class, ['audit' => $audit])
+            ->set("departments.{$department->id}.auditee_position", 'Kepala Produksi')
+            ->set("departments.{$department->id}.auditee_date", '2026-12-01')
+            ->set("departments.{$department->id}.auditee_time", '09:30')
+            ->set("departments.{$department->id}.auditor_position", 'Lead auditor')
+            ->set("departments.{$department->id}.auditor_date", '2026-12-02')
+            ->set("departments.{$department->id}.auditor_time", '13:00')
+            ->assertHasNoErrors();
+
+        $department->refresh();
+        $this->assertSame(['Kepala Produksi', '2026-12-01', '09:30'], [$department->auditee_position, $department->auditee_date->toDateString(), $department->timeOf('auditee')]);
+        $this->assertSame(['Lead auditor', '2026-12-02', '13:00'], [$department->auditor_position, $department->auditor_date->toDateString(), $department->timeOf('auditor')]);
+    }
+
+    #[Test]
+    public function an_invalid_time_is_not_saved(): void
+    {
+        $audit = Audit::factory()->create();
+        $department = AuditDepartment::factory()->for($audit)->create();
+
+        Livewire::actingAs($audit->user)->test(Identity::class, ['audit' => $audit])
+            ->set("departments.{$department->id}.auditee_time", '25:99')
+            ->assertHasErrors("departments.{$department->id}.auditee_time");
+
+        $this->assertNull($department->fresh()->auditee_time);
+    }
+
+    #[Test]
+    public function a_new_department_starts_on_the_audit_date(): void
+    {
+        $audit = Audit::factory()->create(['audit_date' => '2026-11-30']);
+
+        Livewire::actingAs($audit->user)->test(Identity::class, ['audit' => $audit])->call('addDepartment');
+
+        $department = AuditDepartment::query()->sole();
+        $this->assertSame('2026-11-30', $department->auditee_date->toDateString());
+        $this->assertSame('2026-11-30', $department->auditor_date->toDateString());
+    }
+
+    #[Test]
     public function deleting_the_last_audit_of_a_company_removes_the_company(): void
     {
         $audit = Audit::factory()->create();

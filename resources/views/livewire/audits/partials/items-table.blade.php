@@ -1,11 +1,14 @@
 {{--
     Checklist items of one department. Shared by step 2 (Checklist) and step 3 (Daftar Periksa).
-    Expects: $department (with items), $withCriteria (bool). Binds to $items[id][field] on the component.
+    Expects: $department (with items), $withCriteria (bool), $withResults (bool). Binds to $items[id][field].
+    Step 2 shows the questions only; notes and results are filled in on step 3 (client request).
 --}}
 @php
-    $columns = $withCriteria
-        ? 'md:grid-cols-[3.25rem_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.5fr)_12.5rem]'
-        : 'md:grid-cols-[3.25rem_minmax(0,2fr)_minmax(0,1.6fr)_12.5rem]';
+    $columns = match (true) {
+        ! $withResults => 'md:grid-cols-[3.25rem_minmax(0,1fr)]',
+        $withCriteria => 'md:grid-cols-[3.25rem_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.5fr)_12.5rem]',
+        default => 'md:grid-cols-[3.25rem_minmax(0,2fr)_minmax(0,1.6fr)_12.5rem]',
+    };
     $criteriaFallback = $department->criteriaText();
 @endphp
 
@@ -14,8 +17,10 @@
         <span class="text-center">No</span>
         <span>Pertanyaan / poin pemeriksaan</span>
         @if ($withCriteria) <span>Criteria</span> @endif
-        <span>Catatan / bukti objektif</span>
-        <span class="text-center">Hasil pemeriksaan</span>
+        @if ($withResults)
+            <span>Catatan / bukti objektif</span>
+            <span class="text-center">Hasil pemeriksaan</span>
+        @endif
     </div>
 
     @if ($department->items->isEmpty())
@@ -62,34 +67,36 @@
                     </div>
                 @endif
 
-                <div>
-                    <label for="e-{{ $item->id }}" class="field-label md:sr-only">Catatan / bukti objektif</label>
-                    <textarea id="e-{{ $item->id }}" rows="2" wire:model.live.blur="items.{{ $item->id }}.evidence" class="field" placeholder="Catatan atau bukti objektif"></textarea>
-                    @error("items.{$item->id}.evidence") <p class="field-error">{{ $message }}</p> @enderror
-                </div>
+                @if ($withResults)
+                    <div>
+                        <label for="e-{{ $item->id }}" class="field-label md:sr-only">Catatan / bukti objektif</label>
+                        <textarea id="e-{{ $item->id }}" rows="2" wire:model.live.blur="items.{{ $item->id }}.evidence" class="field" placeholder="Catatan atau bukti objektif"></textarea>
+                        @error("items.{$item->id}.evidence") <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
 
-                {{-- The result itself is the color: a solid green or red control, never a pale box around it. --}}
-                <div class="space-y-2">
-                    <label for="r-{{ $item->id }}" class="field-label mb-0 md:sr-only">Hasil pemeriksaan</label>
-                    <select id="r-{{ $item->id }}" wire:model.live="items.{{ $item->id }}.result"
-                            @class([
-                                'field font-semibold [&_option]:bg-white [&_option]:text-slate-900',
-                                'bg-emerald-700 text-white ring-emerald-700 hover:ring-emerald-800' => $result === 'sesuai',
-                                'bg-red-700 text-white ring-red-700 hover:ring-red-800' => $result === 'tidak_sesuai',
-                            ])>
-                        <option value="">Pilih hasil</option>
-                        <option value="sesuai">Sesuai</option>
-                        <option value="tidak_sesuai">Tidak sesuai</option>
-                    </select>
-                    @if ($result === 'tidak_sesuai')
-                        <label for="s-{{ $item->id }}" class="sr-only">Kategori temuan</label>
-                        <select id="s-{{ $item->id }}" wire:model.live="items.{{ $item->id }}.severity" class="field font-semibold text-red-800">
-                            <option value="major">1. Major</option>
-                            <option value="minor">2. Minor</option>
-                            <option value="observasi">3. Observasi</option>
+                    {{-- The result itself is the color: a solid green or red control, never a pale box around it. --}}
+                    <div class="space-y-2">
+                        <label for="r-{{ $item->id }}" class="field-label mb-0 md:sr-only">Hasil pemeriksaan</label>
+                        <select id="r-{{ $item->id }}" wire:model.live="items.{{ $item->id }}.result"
+                                @class([
+                                    'field font-semibold [&_option]:bg-white [&_option]:text-slate-900',
+                                    'bg-emerald-700 text-white ring-emerald-700 hover:ring-emerald-800' => $result === 'sesuai',
+                                    'bg-red-700 text-white ring-red-700 hover:ring-red-800' => $result === 'tidak_sesuai',
+                                ])>
+                            <option value="">Pilih hasil</option>
+                            <option value="sesuai">Sesuai</option>
+                            <option value="tidak_sesuai">Tidak sesuai</option>
                         </select>
-                    @endif
-                </div>
+                        @if ($result === 'tidak_sesuai')
+                            <label for="s-{{ $item->id }}" class="sr-only">Kategori temuan</label>
+                            <select id="s-{{ $item->id }}" wire:model.live="items.{{ $item->id }}.severity" class="field font-semibold text-red-800">
+                                <option value="major">1. Major</option>
+                                <option value="minor">2. Minor</option>
+                                <option value="observasi">3. Observasi</option>
+                            </select>
+                        @endif
+                    </div>
+                @endif
             </li>
         @endforeach
     </ol>

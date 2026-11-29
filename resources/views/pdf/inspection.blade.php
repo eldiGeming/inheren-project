@@ -4,9 +4,10 @@
     @include('pdf.partials.kop', [
         'kicker' => 'Formulir pemeriksaan lapangan',
         'title' => 'Daftar Periksa Audit',
-        'lines' => [
-            'Client: <b>'.e($audit->company->name).'</b>',
-            'No. audit: <b>'.e($audit->audit_number ?: '-').'</b>, tanggal: <b>'.e($audit->audit_date?->translatedFormat('d F Y') ?? '-').'</b>',
+        'meta' => [
+            'Client' => $audit->company->name,
+            'No. audit' => $audit->audit_number ?: '-',
+            'Tanggal' => $audit->audit_date?->translatedFormat('d F Y') ?? '-',
         ],
         'logo' => $logo,
     ])
@@ -57,8 +58,8 @@
 
     <table class="signatures">
         <tr>
-            <td>Diperiksa oleh (auditor),<div class="sign-space"></div><b>{{ $department->auditor ?: '' }}</b><div class="sign-line"></div><span class="muted">Auditor internal</span></td>
-            <td>Diterima oleh (auditee),<div class="sign-space"></div><b>{{ $department->auditee ?: '' }}</b><div class="sign-line"></div><span class="muted">Perwakilan departemen</span></td>
+            <td>Diperiksa oleh (auditor),<div class="sign-space"></div><b>{{ $department->auditor ?: '' }}</b><div class="sign-line"></div><span class="muted">{{ $department->auditor_position ?: 'Auditor internal' }}</span></td>
+            <td>Diterima oleh (auditee),<div class="sign-space"></div><b>{{ $department->auditee ?: '' }}</b><div class="sign-line"></div><span class="muted">{{ $department->auditee_position ?: 'Perwakilan departemen' }}</span></td>
         </tr>
     </table>
 @endsection

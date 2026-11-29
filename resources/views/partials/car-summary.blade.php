@@ -28,16 +28,21 @@
             <dt class="font-semibold text-slate-700">B. Akar masalah</dt>
             <dd class="whitespace-pre-line text-slate-800">{{ $action?->root_cause ?: '-' }}</dd>
         </div>
-        <div>
-            <dt class="font-semibold text-slate-700">C. Tindakan koreksi</dt>
-            <dd class="whitespace-pre-line text-slate-800">{{ $action?->correction ?: '-' }}</dd>
-            <dd class="mt-1 text-xs text-slate-600">PIC: <strong>{{ $action?->correction_pic ?: '-' }}</strong>, target: <strong>{{ $action?->correction_due_date?->translatedFormat('d M Y') ?? '-' }}</strong></dd>
-        </div>
-        <div>
-            <dt class="font-semibold text-slate-700">D. Tindakan pencegahan</dt>
-            <dd class="whitespace-pre-line text-slate-800">{{ $action?->prevention ?: '-' }}</dd>
-            <dd class="mt-1 text-xs text-slate-600">PIC: <strong>{{ $action?->prevention_pic ?: '-' }}</strong>, target: <strong>{{ $action?->prevention_due_date?->translatedFormat('d M Y') ?? '-' }}</strong></dd>
-        </div>
+        @foreach ([
+            ['C. Tindakan koreksi', $action?->correction, $action?->correction_pic, $action?->correction_due_date],
+            ['D. Tindakan perbaikan', $action?->prevention, $action?->prevention_pic, $action?->prevention_due_date],
+        ] as [$heading, $text, $pic, $due])
+            <div>
+                <dt class="font-semibold text-slate-700">{{ $heading }}</dt>
+                <dd class="whitespace-pre-line text-slate-800">{{ $text ?: '-' }}</dd>
+                <dd class="mt-1.5">
+                    <x-audit.meta-list small :items="[
+                        'PIC' => $pic ?: '-',
+                        'Target' => $due?->translatedFormat('d M Y') ?? '-',
+                    ]" />
+                </dd>
+            </div>
+        @endforeach
         <div class="sm:col-span-2">
             <dt class="font-semibold text-slate-700">E. Verifikasi</dt>
             <dd class="text-slate-800">{{ $action?->verification_note ?: 'Menunggu verifikasi tindak lanjut.' }}</dd>

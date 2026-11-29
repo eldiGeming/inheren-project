@@ -21,10 +21,11 @@
     ]" />
 
     <article class="sheet p-5 sm:p-8">
-        <x-audit.doc-header :company="$audit->company" title="Rekap Hasil Audit">
-            <p>Client: <strong class="text-slate-900">{{ $audit->company->name }}</strong></p>
-            <p>No. audit: <strong class="text-slate-900">{{ $audit->audit_number ?: '-' }}</strong>, tanggal: <strong class="text-slate-900">{{ $audit->audit_date?->translatedFormat('d F Y') ?? '-' }}</strong></p>
-        </x-audit.doc-header>
+        <x-audit.doc-header :company="$audit->company" title="Rekap Hasil Audit" :meta="[
+            'Client' => $audit->company->name,
+            'No. audit' => $audit->audit_number ?: '-',
+            'Tanggal' => $audit->audit_date?->translatedFormat('d F Y') ?? '-',
+        ]" />
 
         <div class="relative mt-6 overflow-x-auto rounded-xl ring-1 ring-slate-300">
             <table class="doc-table min-w-[900px]">

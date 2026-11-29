@@ -54,6 +54,8 @@ Route::prefix('audit-internal')
                     Route::get('/departemen/{department}/checklist.xlsx', [ChecklistFileController::class, 'export'])
                         ->name('checklist.export');
 
+                    Route::get('/pdf/auditee', [AuditPdfController::class, 'auditees'])->name('pdf.auditee');
+                    Route::get('/pdf/auditor', [AuditPdfController::class, 'auditors'])->name('pdf.auditor');
                     Route::get('/pdf/daftar-periksa/{department}', [AuditPdfController::class, 'inspection'])->name('pdf.inspection');
                     Route::get('/pdf/car', [AuditPdfController::class, 'correctiveActions'])->name('pdf.car');
                     Route::get('/pdf/car/{item}', [AuditPdfController::class, 'correctiveAction'])->name('pdf.car.item');

@@ -87,68 +87,9 @@
         </section>
     </div>
 
-    {{-- Department schedule --}}
-    <section class="card mt-5" aria-labelledby="schedule-title">
-        <div class="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div>
-                <h2 id="schedule-title" class="flex items-center gap-2 text-base font-bold text-brand-900">
-                    <x-icon name="buildings" class="size-5 text-brand-600" />
-                    Departemen, auditee &amp; auditor
-                </h2>
-                <p class="mt-1 text-sm text-slate-600">Setiap departemen otomatis menjadi lembar Checklist, Daftar Periksa, dan baris Rekap.</p>
-            </div>
-            <button type="button" wire:click="addDepartment" class="btn btn-add shrink-0">
-                <x-icon name="plus" class="size-4" />
-                Tambah departemen
-            </button>
-        </div>
-
-        @if ($departmentRows->isEmpty())
-            <x-empty-state icon="buildings" title="Belum ada departemen">
-                Tambahkan departemen yang akan diaudit beserta auditee dan auditornya.
-            </x-empty-state>
-        @else
-            <div class="hidden grid-cols-[3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_3.5rem] gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3 text-xs font-bold tracking-wide text-brand-900 uppercase sm:grid sm:px-6">
-                <span class="text-center">No</span><span>Departemen</span><span>Auditee</span><span>Auditor</span><span class="sr-only">Aksi</span>
-            </div>
-            <ol class="divide-y divide-slate-100">
-                @foreach ($departmentRows as $row)
-                    <li wire:key="dept-{{ $row->id }}" class="grid grid-cols-1 gap-3 px-5 py-4 sm:grid-cols-[3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_3.5rem] sm:items-start sm:px-6">
-                        <div class="flex items-center justify-between sm:block sm:pt-2 sm:text-center">
-                            <span class="text-sm font-bold text-slate-600"><span class="sm:hidden">Departemen </span>{{ $loop->iteration }}</span>
-                            <button type="button" wire:click="removeDepartment({{ $row->id }})"
-                                    wire:confirm="Hapus departemen ini beserta {{ $row->items_count }} item checklist dan CAR-nya?"
-                                    class="btn btn-icon btn-danger-ghost sm:hidden" aria-label="Hapus departemen {{ $loop->iteration }}">
-                                <x-icon name="trash" class="size-4" />
-                            </button>
-                        </div>
-                        <div>
-                            <label for="dept-name-{{ $row->id }}" class="field-label sm:sr-only">Departemen</label>
-                            <input id="dept-name-{{ $row->id }}" type="text" wire:model.live.blur="departments.{{ $row->id }}.name" class="field" placeholder="contoh: Produksi">
-                            @error("departments.{$row->id}.name") <p class="field-error">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="dept-auditee-{{ $row->id }}" class="field-label sm:sr-only">Auditee</label>
-                            <input id="dept-auditee-{{ $row->id }}" type="text" wire:model.live.blur="departments.{{ $row->id }}.auditee" class="field" placeholder="Penanggung jawab departemen">
-                            @error("departments.{$row->id}.auditee") <p class="field-error">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="dept-auditor-{{ $row->id }}" class="field-label sm:sr-only">Auditor</label>
-                            <input id="dept-auditor-{{ $row->id }}" type="text" wire:model.live.blur="departments.{{ $row->id }}.auditor" class="field" placeholder="Nama auditor">
-                            @error("departments.{$row->id}.auditor") <p class="field-error">{{ $message }}</p> @enderror
-                        </div>
-                        <div class="hidden justify-center sm:flex">
-                            <button type="button" wire:click="removeDepartment({{ $row->id }})"
-                                    wire:confirm="Hapus departemen ini beserta {{ $row->items_count }} item checklist dan CAR-nya?"
-                                    class="btn btn-icon btn-danger-ghost" aria-label="Hapus departemen {{ $loop->iteration }}">
-                                <x-icon name="trash" class="size-4" />
-                            </button>
-                        </div>
-                    </li>
-                @endforeach
-            </ol>
-        @endif
-    </section>
+    {{-- Auditee and auditor each get their own card, one row per department. --}}
+    @include('livewire.audits.partials.people-card', ['role' => 'auditee'])
+    @include('livewire.audits.partials.people-card', ['role' => 'auditor'])
 
     <x-audit.step-nav :audit="$audit" current="identity" />
 </div>

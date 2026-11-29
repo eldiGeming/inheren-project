@@ -29,10 +29,10 @@
         </div>
 
         <article class="sheet p-5 sm:p-8">
-            <x-audit.doc-header :company="$audit->company" title="Daftar Periksa Audit">
-                <p>Client: <strong class="text-slate-900">{{ $audit->company->name }}</strong></p>
-                <p>No. audit: <strong class="text-slate-900">{{ $audit->audit_number ?: '-' }}</strong></p>
-            </x-audit.doc-header>
+            <x-audit.doc-header :company="$audit->company" title="Daftar Periksa Audit" :meta="[
+                'Client' => $audit->company->name,
+                'No. audit' => $audit->audit_number ?: '-',
+            ]" />
 
             <div class="mt-6 grid gap-4 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200 ring-inset sm:grid-cols-2 xl:grid-cols-4">
                 <div>
@@ -56,7 +56,7 @@
             </div>
 
             <div class="mt-6">
-                @include('livewire.audits.partials.items-table', ['withCriteria' => true])
+                @include('livewire.audits.partials.items-table', ['withCriteria' => true, 'withResults' => true])
                 @if ($department->items->isNotEmpty())
                     <button type="button" wire:click="addItems(1)" class="btn btn-sm btn-add mt-2">
                         <x-icon name="plus" class="size-4" />
@@ -77,12 +77,12 @@
                 <div>
                     <p class="font-semibold">Diperiksa oleh (auditor),</p>
                     <p class="mt-14 font-bold underline decoration-slate-400 underline-offset-4">{{ $auditor ?: '...................................' }}</p>
-                    <p class="mt-1 text-xs text-slate-600">Auditor internal</p>
+                    <p class="mt-1 text-xs text-slate-600">{{ $department->auditor_position ?: 'Auditor internal' }}</p>
                 </div>
                 <div>
                     <p class="font-semibold">Diterima oleh (auditee),</p>
                     <p class="mt-14 font-bold underline decoration-slate-400 underline-offset-4">{{ $auditee ?: '...................................' }}</p>
-                    <p class="mt-1 text-xs text-slate-600">Perwakilan departemen</p>
+                    <p class="mt-1 text-xs text-slate-600">{{ $department->auditee_position ?: 'Perwakilan departemen' }}</p>
                 </div>
             </div>
         </article>

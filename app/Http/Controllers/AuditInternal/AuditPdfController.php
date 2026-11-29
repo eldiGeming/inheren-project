@@ -18,6 +18,32 @@ use Illuminate\Support\Str;
 class AuditPdfController extends Controller
 {
     /**
+     * Identitas Audit, Auditee card: every department's auditee with jabatan, tanggal and jam.
+     */
+    public function auditees(Audit $audit): Response
+    {
+        return $this->people($audit, 'auditee');
+    }
+
+    /**
+     * Identitas Audit, Auditor card: every department's auditor with jabatan, tanggal and jam.
+     */
+    public function auditors(Audit $audit): Response
+    {
+        return $this->people($audit, 'auditor');
+    }
+
+    private function people(Audit $audit, string $role): Response
+    {
+        $title = 'Daftar '.Str::ucfirst($role);
+
+        return $this->render('pdf.people', $audit, $title, Str::slug($title, '_'), [
+            'role' => $role,
+            'departments' => $audit->departments()->orderBy('position')->orderBy('id')->get(),
+        ]);
+    }
+
+    /**
      * Daftar Periksa: one department, one file.
      */
     public function inspection(Audit $audit, AuditDepartment $department): Response

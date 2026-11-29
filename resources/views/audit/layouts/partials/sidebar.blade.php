@@ -6,7 +6,7 @@
             ['route' => 'audit.admin.dashboard', 'match' => 'audit.admin.dashboard', 'icon' => 'gauge', 'label' => 'Dashboard'],
             ['route' => 'audit.audits.index', 'match' => 'audit.audits.*', 'icon' => 'clipboard-text', 'label' => 'Semua Audit'],
             ['route' => 'audit.admin.auditors', 'match' => 'audit.admin.auditors', 'icon' => 'users', 'label' => 'Akun Auditor'],
-            ['route' => 'audit.admin.cars', 'match' => 'audit.admin.cars', 'icon' => 'files', 'label' => 'Dokumen CAR per PT'],
+            ['route' => 'audit.admin.cars', 'match' => 'audit.admin.cars', 'icon' => 'files', 'label' => 'CAR'],
         ]
         : [
             ['route' => 'audit.audits.index', 'match' => 'audit.audits.*', 'icon' => 'clipboard-text', 'label' => 'Daftar Audit'],

@@ -31,11 +31,28 @@ class Identity extends AuditStep
     public $logo = null;
 
     /**
-     * Schedule rows keyed by department id.
+     * Auditee and auditor rows keyed by department id (shown in two cards, one row per department).
      *
-     * @var array<int, array{name: string, auditee: string, auditor: string}>
+     * @var array<int, array<string, string>>
      */
     public array $departments = [];
+
+    /**
+     * Validation rule and error label of every editable department field.
+     *
+     * @var array<string, array{0: list<string>, 1: string}>
+     */
+    private const DEPARTMENT_FIELDS = [
+        'name' => [['nullable', 'string', 'max:255'], 'departemen'],
+        'auditee' => [['nullable', 'string', 'max:255'], 'nama auditee'],
+        'auditee_position' => [['nullable', 'string', 'max:255'], 'jabatan'],
+        'auditee_date' => [['nullable', 'date'], 'tanggal'],
+        'auditee_time' => [['nullable', 'date_format:H:i,H:i:s'], 'jam'],
+        'auditor' => [['nullable', 'string', 'max:255'], 'nama auditor'],
+        'auditor_position' => [['nullable', 'string', 'max:255'], 'jabatan'],
+        'auditor_date' => [['nullable', 'date'], 'tanggal'],
+        'auditor_time' => [['nullable', 'date_format:H:i,H:i:s'], 'jam'],
+    ];
 
     protected function mountStep(): void
     {
@@ -45,12 +62,25 @@ class Identity extends AuditStep
         $this->objective = (string) $this->audit->objective;
 
         $this->departments = $this->orderedDepartments()
-            ->mapWithKeys(fn (AuditDepartment $department): array => [$department->id => [
-                'name' => $department->name,
-                'auditee' => (string) $department->auditee,
-                'auditor' => (string) $department->auditor,
-            ]])
+            ->mapWithKeys(fn (AuditDepartment $department): array => [$department->id => $this->departmentState($department)])
             ->all();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function departmentState(AuditDepartment $department): array
+    {
+        $state = ['name' => $department->name];
+
+        foreach (AuditDepartment::ROLES as $role) {
+            $state[$role] = (string) $department->{$role};
+            $state["{$role}_position"] = (string) $department->{"{$role}_position"};
+            $state["{$role}_date"] = $department->{"{$role}_date"}?->format('Y-m-d') ?? '';
+            $state["{$role}_time"] = $department->timeOf($role);
+        }
+
+        return $state;
     }
 
     public function updatedCompanyName(): void
@@ -121,7 +151,7 @@ class Identity extends AuditStep
     }
 
     /**
-     * Livewire hook: persists one schedule cell ("departments.{id}.{field}").
+     * Livewire hook: persists one auditee / auditor cell ("departments.{id}.{field}").
      */
     public function updatedDepartments(mixed $value, string $key): void
     {
@@ -129,16 +159,17 @@ class Identity extends AuditStep
 
         [$id, $field] = array_pad(explode('.', $key, 2), 2, null);
 
-        if (! in_array($field, ['name', 'auditee', 'auditor'], true)) {
+        if (! isset(self::DEPARTMENT_FIELDS[$field])) {
             return;
         }
 
         $department = $this->findDepartment((int) $id);
+        [$rules, $label] = self::DEPARTMENT_FIELDS[$field];
 
         Validator::make(
             ['departments' => [$department->id => [$field => $value]]],
-            ["departments.{$department->id}.{$field}" => ['nullable', 'string', 'max:255']],
-            attributes: ["departments.{$department->id}.{$field}" => $field === 'name' ? 'departemen' : $field],
+            ["departments.{$department->id}.{$field}" => $rules],
+            attributes: ["departments.{$department->id}.{$field}" => $label],
         )->validate();
 
         $value = trim((string) $value);
@@ -154,10 +185,12 @@ class Identity extends AuditStep
             'position' => (int) AuditDepartment::query()->whereBelongsTo($this->audit)->max('position') + 1,
             'name' => '',
             'auditor' => auth()->user()->name,
+            'auditee_date' => $this->audit->audit_date,
+            'auditor_date' => $this->audit->audit_date,
             'criteria' => [''],
         ]);
 
-        $this->departments[$department->id] = ['name' => '', 'auditee' => '', 'auditor' => (string) $department->auditor];
+        $this->departments[$department->id] = $this->departmentState($department);
         $this->touchAudit();
     }
 

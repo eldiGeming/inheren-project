@@ -29,6 +29,8 @@ class AuditAccessTest extends AuditInternalTestCase
             'car' => ['audit.audits.car'],
             'rekap' => ['audit.audits.recap'],
             'kesimpulan' => ['audit.audits.conclusion'],
+            'pdf auditee' => ['audit.audits.pdf.auditee'],
+            'pdf auditor' => ['audit.audits.pdf.auditor'],
             'pdf car' => ['audit.audits.pdf.car'],
             'pdf rekap' => ['audit.audits.pdf.recap'],
             'pdf kesimpulan' => ['audit.audits.pdf.conclusion'],

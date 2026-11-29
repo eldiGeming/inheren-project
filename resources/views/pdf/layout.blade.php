@@ -8,17 +8,29 @@
         * { box-sizing: border-box; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.6pt; color: #1e293b; line-height: 1.38; margin: 0; }
         .footer { position: fixed; bottom: -11mm; left: 0; right: 0; font-size: 7pt; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 3px; }
-        .kop { width: 100%; border-bottom: 2px solid #0f294a; margin-bottom: 10px; }
-        .kop td { vertical-align: middle; padding-bottom: 7px; }
+        .kop { border-bottom: 2px solid #0f294a; padding-bottom: 7px; margin-bottom: 10px; }
+        .kop-table { width: 100%; border-collapse: collapse; }
+        .kop-text { vertical-align: top; padding-right: 10px; }
+        .kop-car { width: 100px; text-align: right; vertical-align: middle; padding-right: 8px; }
+        .kop-logo { width: 112px; border: 1px solid #cbd5e1; background: #f8fafc; text-align: center; vertical-align: middle; padding: 3px; }
+        .kop-logo img { max-width: 104px; max-height: 58px; }
         .kicker { font-size: 7pt; font-weight: bold; letter-spacing: 1.2px; color: #2c5291; text-transform: uppercase; }
         .kicker.red { color: #b91c1c; }
         h1 { font-size: 14pt; color: #0f294a; margin: 2px 0 3px; text-transform: uppercase; letter-spacing: 0.4px; }
-        .meta { font-size: 8pt; color: #334155; }
-        .logo-box { width: 112px; height: 52px; border: 1px solid #cbd5e1; text-align: center; vertical-align: middle; background: #f8fafc; }
-        .logo-box img { max-width: 104px; max-height: 46px; }
+        /* "Label : value" rows (pdf.partials.meta): the colons share one column. */
+        .meta { border-collapse: collapse; font-size: 8pt; color: #334155; }
+        .meta td { padding: 0 0 1px 0; vertical-align: top; }
+        .meta .meta-k { width: 1%; white-space: nowrap; padding-right: 4px; }
+        .meta .meta-sep { width: 1%; padding-right: 5px; }
+        .meta .meta-v { font-weight: bold; color: #1e293b; }
+        .meta-body { width: 100%; font-size: 8.6pt; color: #1e293b; }
+        .meta-body td { padding-bottom: 2px; }
+        .meta-body .meta-k { font-weight: bold; }
+        .meta-body .meta-v { font-weight: normal; }
         .logo-empty { font-size: 7pt; color: #94a3b8; font-style: italic; }
         table.grid { width: 100%; border-collapse: collapse; }
         table.grid th { background: #eef2f7; color: #0f294a; font-size: 7pt; text-transform: uppercase; letter-spacing: 0.3px; border: 1px solid #94a3b8; padding: 4px 5px; text-align: left; }
+        table.grid th.c { text-align: center; }
         table.grid td { border: 1px solid #94a3b8; padding: 4px 5px; vertical-align: top; }
         table.grid tfoot td { background: #eef2f7; font-weight: bold; color: #0f294a; }
         .info { width: 100%; border-collapse: collapse; background: #f8fafc; border: 1px solid #cbd5e1; margin-bottom: 9px; }
@@ -42,6 +54,7 @@
         .pill.open { background: #b45309; color: #fff; }
         .section { border: 1px solid #94a3b8; margin-bottom: 7px; page-break-inside: avoid; }
         .section-title { background: #eef2f7; border-bottom: 1px solid #94a3b8; padding: 4px 7px; font-size: 7.4pt; font-weight: bold; color: #0f294a; text-transform: uppercase; }
+        .section-hint { font-size: 7pt; font-weight: normal; color: #475569; text-transform: none; margin-top: 1px; }
         .section-body { padding: 6px 7px; }
         .pre { white-space: pre-line; }
         .heading { font-size: 9.5pt; font-weight: bold; color: #0f294a; text-transform: uppercase; margin: 12px 0 5px; }

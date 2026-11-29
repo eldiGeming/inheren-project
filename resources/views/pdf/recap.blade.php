@@ -4,9 +4,10 @@
     @include('pdf.partials.kop', [
         'kicker' => 'Laporan konsolidasi lintas departemen',
         'title' => 'Rekap Hasil Audit',
-        'lines' => [
-            'Client: <b>'.e($audit->company->name).'</b>',
-            'No. audit: <b>'.e($audit->audit_number ?: '-').'</b>, tanggal: <b>'.e($audit->audit_date?->translatedFormat('d F Y') ?? '-').'</b>',
+        'meta' => [
+            'Client' => $audit->company->name,
+            'No. audit' => $audit->audit_number ?: '-',
+            'Tanggal' => $audit->audit_date?->translatedFormat('d F Y') ?? '-',
         ],
         'logo' => $logo,
     ])

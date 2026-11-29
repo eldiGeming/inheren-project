@@ -12,9 +12,10 @@
         @include('pdf.partials.kop', [
             'kicker' => 'Corrective Action Request (CAR)',
             'title' => 'Dokumen Tindakan Korektif & Pencegahan',
-            'lines' => [
-                'Client: <b>'.e($audit->company->name).'</b>',
-                'No. audit: <b>'.e($audit->audit_number ?: '-').'</b>, tanggal audit: <b>'.e($audit->audit_date?->translatedFormat('d F Y') ?? '-').'</b>',
+            'meta' => [
+                'Client' => $audit->company->name,
+                'No. audit' => $audit->audit_number ?: '-',
+                'Tanggal audit' => $audit->audit_date?->translatedFormat('d F Y') ?? '-',
             ],
             'logo' => $logo,
             'carNumber' => $finding['number'],
@@ -30,11 +31,13 @@
         </table>
 
         <div class="section">
-            <div class="section-title">A. Uraian ketidaksesuaian &amp; bukti objektif (diisi auditor)</div>
+            <div class="section-title">A. Uraian ketidaksesuaian &amp; bukti objektif<div class="section-hint">Diisi auditor</div></div>
             <div class="section-body">
-                <div><b>Criteria / standar:</b> {{ $finding['criteria'] }}</div>
-                <div><b>Poin pemeriksaan:</b> {{ $item->question }}</div>
-                <div><b>Bukti objektif temuan:</b> {{ $item->evidence ?: '-' }}</div>
+                @include('pdf.partials.meta', ['body' => true, 'rows' => [
+                    'Criteria / standar' => $finding['criteria'],
+                    'Poin pemeriksaan' => $item->question,
+                    'Bukti objektif temuan' => $item->evidence ?: '-',
+                ]])
             </div>
         </div>
 
@@ -43,30 +46,27 @@
             <div class="section-body pre" style="min-height: 34px;">{{ $action?->root_cause ?: '-' }}</div>
         </div>
 
-        <div class="section">
-            <div class="section-title">C. Tindakan koreksi (perbaikan langsung atas temuan)</div>
-            <div class="section-body">
-                <div class="pre" style="min-height: 30px;">{{ $action?->correction ?: '-' }}</div>
-                <table style="width: 100%; margin-top: 5px; border-top: 1px solid #e2e8f0;"><tr>
-                    <td style="padding-top: 4px;"><span class="muted">PIC:</span> <b>{{ $action?->correction_pic ?: ($department->auditee ?: '-') }}</b></td>
-                    <td style="padding-top: 4px;"><span class="muted">Target selesai:</span> <b>{{ $action?->correction_due_date?->translatedFormat('d F Y') ?? '-' }}</b></td>
-                </tr></table>
+        {{-- The hint sits on its own line under the section title, never trailing beside it. --}}
+        @foreach ([
+            ['C. Tindakan koreksi', 'Penanganan langsung atas temuan', $action?->correction, $action?->correction_pic, $action?->correction_due_date],
+            ['D. Tindakan perbaikan', 'Mencegah temuan serupa terulang', $action?->prevention, $action?->prevention_pic, $action?->prevention_due_date],
+        ] as [$heading, $hint, $text, $pic, $due])
+            <div class="section">
+                <div class="section-title">{{ $heading }}<div class="section-hint">{{ $hint }}</div></div>
+                <div class="section-body">
+                    <div class="pre" style="min-height: 30px;">{{ $text ?: '-' }}</div>
+                    <div style="margin-top: 5px; padding-top: 4px; border-top: 1px solid #e2e8f0;">
+                        @include('pdf.partials.meta', ['body' => true, 'rows' => [
+                            'PIC' => $pic ?: ($department->auditee ?: '-'),
+                            'Target selesai' => $due?->translatedFormat('d F Y') ?? '-',
+                        ]])
+                    </div>
+                </div>
             </div>
-        </div>
+        @endforeach
 
         <div class="section">
-            <div class="section-title">D. Tindakan pencegahan (mencegah terulangnya ketidaksesuaian)</div>
-            <div class="section-body">
-                <div class="pre" style="min-height: 30px;">{{ $action?->prevention ?: '-' }}</div>
-                <table style="width: 100%; margin-top: 5px; border-top: 1px solid #e2e8f0;"><tr>
-                    <td style="padding-top: 4px;"><span class="muted">PIC:</span> <b>{{ $action?->prevention_pic ?: ($department->auditee ?: '-') }}</b></td>
-                    <td style="padding-top: 4px;"><span class="muted">Target selesai:</span> <b>{{ $action?->prevention_due_date?->translatedFormat('d F Y') ?? '-' }}</b></td>
-                </tr></table>
-            </div>
-        </div>
-
-        <div class="section">
-            <div class="section-title">E. Verifikasi efektivitas &amp; status CAR (diisi auditor)</div>
+            <div class="section-title">E. Verifikasi efektivitas &amp; status CAR<div class="section-hint">Diisi auditor</div></div>
             <div class="section-body">
                 <div>{{ $action?->verification_note ?: 'Menunggu verifikasi tindak lanjut.' }}</div>
                 <div style="margin-top: 4px;"><b>Status CAR:</b> <span class="pill {{ ($action?->status ?? \App\Enums\CarStatus::Open)->value }}">{{ ($action?->status ?? \App\Enums\CarStatus::Open)->label() }}</span></div>
@@ -75,8 +75,8 @@
 
         <table class="signatures" style="margin-top: 14px;">
             <tr>
-                <td>Auditor,<div class="sign-space"></div><b>{{ $department->auditor ?: '' }}</b><div class="sign-line"></div></td>
-                <td>Auditee,<div class="sign-space"></div><b>{{ $department->auditee ?: '' }}</b><div class="sign-line"></div></td>
+                <td>Auditor,<div class="sign-space"></div><b>{{ $department->auditor ?: '' }}</b><div class="sign-line"></div><span class="muted">{{ $department->auditor_position }}</span></td>
+                <td>Auditee,<div class="sign-space"></div><b>{{ $department->auditee ?: '' }}</b><div class="sign-line"></div><span class="muted">{{ $department->auditee_position }}</span></td>
             </tr>
         </table>
 
@@ -87,7 +87,7 @@
         @include('pdf.partials.kop', [
             'kicker' => 'Corrective Action Request (CAR)',
             'title' => 'Dokumen Tindakan Korektif & Pencegahan',
-            'lines' => ['Client: <b>'.e($audit->company->name).'</b>'],
+            'meta' => ['Client' => $audit->company->name],
             'logo' => $logo,
         ])
         <p class="muted">Tidak ada temuan Tidak Sesuai pada audit ini, sehingga tidak ada CAR yang diterbitkan.</p>

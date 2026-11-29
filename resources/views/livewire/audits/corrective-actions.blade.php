@@ -10,10 +10,8 @@
     <section class="card p-5 sm:p-6">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-                <h2 class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-lg font-extrabold text-brand-900">
-                    Corrective Action Request
-                    <span @class(['text-sm font-semibold tabular-nums', 'text-red-700' => $findings->isNotEmpty(), 'text-slate-500' => $findings->isEmpty()])>{{ $findings->count() }} temuan</span>
-                </h2>
+                <h2 class="text-lg font-extrabold text-brand-900">Corrective Action Request</h2>
+                <p @class(['mt-0.5 text-sm font-semibold tabular-nums', 'text-red-700' => $findings->isNotEmpty(), 'text-slate-600' => $findings->isEmpty()])>{{ $findings->count() }} temuan</p>
                 <p class="mt-1 max-w-2xl text-sm text-slate-600">Setiap item Tidak Sesuai (Major, Minor, Observasi) otomatis menjadi satu lembar CAR. Seluruh lembar diekspor menjadi satu file PDF dokumen tindakan korektif.</p>
             </div>
             @if ($findings->isNotEmpty())
@@ -45,7 +43,7 @@
 
     @if ($findings->isEmpty())
         <x-empty-state icon="check-circle" title="Belum ada temuan Tidak Sesuai" class="card mt-5">
-            Tandai item pemeriksaan sebagai Tidak Sesuai (Major, Minor, atau Observasi) di Checklist Audit atau Daftar Periksa untuk menerbitkan CAR.
+            Tandai item pemeriksaan sebagai Tidak Sesuai (Major, Minor, atau Observasi) di Daftar Periksa untuk menerbitkan CAR.
             <x-slot:actions>
                 <a href="{{ route('audit.audits.inspection', $audit) }}" wire:navigate class="btn btn-primary">Buka Daftar Periksa</a>
             </x-slot:actions>
@@ -96,21 +94,25 @@
                     </a>
                 </div>
 
-                <div class="flex flex-col-reverse gap-4 border-b-2 border-brand-900 pb-5 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <h3 class="text-lg font-extrabold text-brand-900 uppercase sm:text-xl">Dokumen tindakan korektif &amp; pencegahan</h3>
-                        <p class="mt-1 text-sm text-slate-700">No. audit: <strong>{{ $audit->audit_number ?: '-' }}</strong>, client: <strong>{{ $audit->company->name }}</strong></p>
+                {{-- Kop: like x-audit.doc-header, the CAR number and logo boxes are as tall as the title block. --}}
+                <div class="flex flex-col-reverse gap-4 border-b-2 border-brand-900 pb-5 sm:flex-row sm:items-stretch sm:justify-between">
+                    <div class="min-w-0">
+                        <h3 class="text-lg leading-tight font-extrabold text-brand-900 uppercase sm:text-xl">Dokumen tindakan korektif &amp; pencegahan</h3>
+                        <x-audit.meta-list class="mt-2" :items="[
+                            'Client' => $audit->company->name,
+                            'No. audit' => $audit->audit_number ?: '-',
+                        ]" />
                     </div>
-                    <div class="flex items-center gap-3 self-end sm:self-auto">
-                        <dl class="overflow-hidden rounded-lg text-right ring-1 ring-slate-400">
+                    <div class="flex shrink-0 items-stretch gap-3 self-end sm:self-auto">
+                        <dl class="flex flex-col overflow-hidden rounded-lg text-right ring-1 ring-slate-400">
                             <dt class="border-b border-slate-300 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Nomor CAR</dt>
-                            <dd class="px-3 py-1.5 text-lg font-extrabold text-brand-900 tabular-nums">{{ $finding['number'] }}</dd>
+                            <dd class="flex flex-1 items-center justify-end px-3 py-1.5 text-lg font-extrabold text-brand-900 tabular-nums">{{ $finding['number'] }}</dd>
                         </dl>
-                        <div class="grid h-16 w-28 place-items-center rounded-lg bg-slate-50 p-1.5 ring-1 ring-slate-200">
+                        <div class="relative h-16 w-28 rounded-lg bg-slate-50 ring-1 ring-slate-200 sm:h-auto sm:min-h-16">
                             @if ($audit->company->logoUrl())
-                                <img src="{{ $audit->company->logoUrl() }}" alt="Logo {{ $audit->company->name }}" class="max-h-full max-w-full object-contain" draggable="false">
+                                <img src="{{ $audit->company->logoUrl() }}" alt="Logo {{ $audit->company->name }}" class="absolute inset-0 size-full object-contain p-1.5" draggable="false">
                             @else
-                                <span class="text-xs text-slate-500 italic">Logo</span>
+                                <span class="absolute inset-0 grid place-items-center text-xs text-slate-500 italic">Logo</span>
                             @endif
                         </div>
                     </div>
@@ -126,11 +128,11 @@
                 <div class="mt-5 space-y-4">
                     <section class="overflow-hidden rounded-xl ring-1 ring-slate-300">
                         <h4 class="bg-slate-100 px-4 py-2.5 text-xs font-extrabold tracking-wide text-brand-900 uppercase">A. Uraian ketidaksesuaian &amp; bukti objektif</h4>
-                        <dl class="space-y-2 p-4 text-sm">
-                            <div><dt class="inline font-semibold text-slate-700">Criteria / standar: </dt><dd class="inline">{{ $finding['criteria'] }}</dd></div>
-                            <div><dt class="inline font-semibold text-slate-700">Poin pemeriksaan: </dt><dd class="inline">{{ $item->question }}</dd></div>
-                            <div><dt class="inline font-semibold text-slate-700">Bukti objektif temuan: </dt><dd class="inline">{{ $item->evidence ?: '-' }}</dd></div>
-                        </dl>
+                        <x-audit.meta-list body class="p-4" :items="[
+                            'Criteria / standar' => $finding['criteria'],
+                            'Poin pemeriksaan' => $item->question,
+                            'Bukti objektif temuan' => $item->evidence ?: '-',
+                        ]" />
                     </section>
 
                     <section class="overflow-hidden rounded-xl ring-1 ring-slate-300">
@@ -141,22 +143,26 @@
                         </div>
                     </section>
 
+                    {{-- "prevention" is the database column of section D, which the client renamed to Tindakan perbaikan. --}}
                     @foreach ([
-                        ['prefix' => 'correction', 'letter' => 'C', 'title' => 'Tindakan koreksi', 'hint' => 'Perbaikan langsung atas temuan', 'placeholder' => 'Tuliskan perbaikan segera untuk mengatasi temuan ini'],
-                        ['prefix' => 'prevention', 'letter' => 'D', 'title' => 'Tindakan pencegahan', 'hint' => 'Mencegah temuan serupa terulang', 'placeholder' => 'Tuliskan langkah sistemik agar masalah serupa tidak terulang'],
+                        ['prefix' => 'correction', 'letter' => 'C', 'title' => 'Tindakan koreksi', 'hint' => 'Penanganan langsung atas temuan', 'placeholder' => 'Tuliskan penanganan segera atas temuan ini'],
+                        ['prefix' => 'prevention', 'letter' => 'D', 'title' => 'Tindakan perbaikan', 'hint' => 'Mencegah temuan serupa terulang', 'placeholder' => 'Tuliskan langkah perbaikan agar masalah serupa tidak terulang'],
                     ] as $section)
                         <section class="overflow-hidden rounded-xl ring-1 ring-slate-300">
-                            <h4 class="bg-slate-100 px-4 py-2.5 text-xs font-extrabold tracking-wide text-brand-900 uppercase">
-                                <label for="{{ $section['prefix'] }}-{{ $item->id }}">{{ $section['letter'] }}. {{ $section['title'] }}</label>
-                                <span class="font-semibold text-slate-600 normal-case tracking-normal">({{ $section['hint'] }})</span>
-                            </h4>
+                            {{-- The hint gets its own line under the title instead of trailing beside it. --}}
+                            <div class="bg-slate-100 px-4 py-2.5">
+                                <h4 class="text-xs font-extrabold tracking-wide text-brand-900 uppercase">
+                                    <label for="{{ $section['prefix'] }}-{{ $item->id }}">{{ $section['letter'] }}. {{ $section['title'] }}</label>
+                                </h4>
+                                <p class="mt-0.5 text-xs font-medium text-slate-600">{{ $section['hint'] }}</p>
+                            </div>
                             <div class="space-y-3 p-4">
                                 <textarea id="{{ $section['prefix'] }}-{{ $item->id }}" rows="3" wire:model.live.blur="{{ $key }}.{{ $section['prefix'] }}" class="field" placeholder="{{ $section['placeholder'] }}"></textarea>
                                 @error("{$key}.{$section['prefix']}") <p class="field-error">{{ $message }}</p> @enderror
                                 <div class="grid gap-3 sm:grid-cols-2">
                                     <div>
-                                        <label for="{{ $section['prefix'] }}-pic-{{ $item->id }}" class="field-label">PIC {{ Str::lower($section['title']) }}</label>
-                                        <input id="{{ $section['prefix'] }}-pic-{{ $item->id }}" type="text" wire:model.live.blur="{{ $key }}.{{ $section['prefix'] }}_pic" class="field" placeholder="Penanggung jawab">
+                                        <label for="{{ $section['prefix'] }}-pic-{{ $item->id }}" class="field-label">PIC<span class="sr-only"> {{ Str::lower($section['title']) }}</span></label>
+                                        <input id="{{ $section['prefix'] }}-pic-{{ $item->id }}" type="text" wire:model.live.blur="{{ $key }}.{{ $section['prefix'] }}_pic" class="field" placeholder="Nama PIC">
                                         @error("{$key}.{$section['prefix']}_pic") <p class="field-error">{{ $message }}</p> @enderror
                                     </div>
                                     <div>

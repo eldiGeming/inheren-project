@@ -38,6 +38,21 @@ class ChecklistEditingTest extends AuditInternalTestCase
     }
 
     #[Test]
+    public function the_checklist_page_asks_only_for_questions_and_the_inspection_page_for_results(): void
+    {
+        $item = ChecklistItem::factory()->for($this->department, 'department')->create();
+        $fields = ["items.{$item->id}.evidence", "items.{$item->id}.result"];
+
+        $checklist = $this->checklist()->assertSeeHtml("items.{$item->id}.question");
+        $inspection = Livewire::actingAs($this->audit->user)->test(Inspection::class, ['audit' => $this->audit]);
+
+        foreach ($fields as $field) {
+            $checklist->assertDontSeeHtml($field);
+            $inspection->assertSeeHtml($field);
+        }
+    }
+
+    #[Test]
     public function marking_an_item_tidak_sesuai_defaults_the_category_to_major(): void
     {
         $item = ChecklistItem::factory()->for($this->department, 'department')->create();

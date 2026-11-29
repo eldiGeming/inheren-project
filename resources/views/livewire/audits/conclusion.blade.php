@@ -12,11 +12,18 @@
     </x-audit.header>
 
     <article class="sheet space-y-8 p-5 sm:p-8">
-        <x-audit.doc-header :company="$audit->company" title="Kesimpulan Audit Internal">
-            <p>Client: <strong class="text-slate-900">{{ $audit->company->name }}</strong>, no. audit: <strong class="text-slate-900">{{ $audit->audit_number ?: '-' }}</strong>, tanggal: <strong class="text-slate-900">{{ $audit->audit_date?->translatedFormat('d F Y') ?? '-' }}</strong></p>
-            <p>Tujuan audit: {{ $audit->objective ?: '-' }}</p>
-            <p>Criteria acuan: <strong class="text-brand-900">{{ $criteria }}</strong></p>
-        </x-audit.doc-header>
+        {{-- Tujuan and criteria sit under the kop so a long objective never stretches the logo box. --}}
+        <div>
+            <x-audit.doc-header :company="$audit->company" title="Kesimpulan Audit Internal" :meta="[
+                'Client' => $audit->company->name,
+                'No. audit' => $audit->audit_number ?: '-',
+                'Tanggal' => $audit->audit_date?->translatedFormat('d F Y') ?? '-',
+            ]" />
+            <x-audit.meta-list body class="mt-4" :items="[
+                'Tujuan audit' => $audit->objective ?: '-',
+                'Criteria acuan' => $criteria,
+            ]" />
+        </div>
 
         {{-- I. Recap --}}
         <section aria-labelledby="sec-1">
