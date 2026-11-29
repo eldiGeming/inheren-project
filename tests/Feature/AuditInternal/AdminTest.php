@@ -284,8 +284,7 @@ class AdminTest extends AuditInternalTestCase
             ->get(route('audit.admin.dashboard'))
             ->assertOk()
             ->assertSee(route('audit.admin.cars', ['status' => 'lewat-target']), false)
-            ->assertSee(route('audit.admin.auditors'), false)
-            ->assertSee('href="#peringkat"', false);
+            ->assertSee(route('audit.admin.auditors'), false);
     }
 
     #[Test]

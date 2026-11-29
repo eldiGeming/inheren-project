@@ -7,10 +7,10 @@
         <p class="text-sm font-medium text-slate-600">Data per {{ $today->translatedFormat('d F Y') }}</p>
     </div>
 
-    <x-stat-strip class="mt-6 md:grid-cols-3 min-[1400px]:grid-cols-6" :stats="[
+    <x-stat-strip dense class="mt-6 md:grid-cols-3 lg:grid-cols-6" :stats="[
         ['label' => 'Jumlah PT', 'value' => $companiesCount, 'hint' => $auditsCount.' audit tercatat', 'href' => route('audit.audits.index')],
         ['label' => 'Akun auditor', 'value' => $auditorsCount, 'hint' => $activeAuditorsCount.' akun aktif', 'href' => route('audit.admin.auditors')],
-        ['label' => 'Rata-rata kepatuhan', 'value' => $averageCompliance === null ? '-' : $averageCompliance.'%', 'hint' => 'Audit terbaru setiap PT', 'href' => '#peringkat'],
+        ['label' => 'Rata-rata kepatuhan', 'value' => $averageCompliance === null ? '-' : $averageCompliance.'%', 'hint' => 'Audit terbaru per PT'],
         ['label' => 'CAR terbuka', 'value' => $openCount, 'tone' => 'text-brand-900', 'hint' => 'Dari '.$findingsCount.' CAR', 'href' => route('audit.admin.cars', ['status' => 'terbuka'])],
         ['label' => 'CAR lewat target', 'value' => $overdueCount, 'tone' => 'text-red-700', 'hint' => 'Target sudah lewat', 'href' => route('audit.admin.cars', ['status' => 'lewat-target'])],
         ['label' => 'CAR selesai', 'value' => $closedCount, 'tone' => 'text-emerald-700', 'hint' => $findingsCount > 0 ? round($closedCount / $findingsCount * 100).'% dari semua CAR' : 'Belum ada CAR', 'href' => route('audit.admin.cars', ['status' => 'selesai'])],
@@ -117,7 +117,7 @@
 
         <div class="flex flex-col gap-5 xl:col-span-5">
             {{-- Ranking --}}
-            <section id="peringkat" class="card scroll-mt-20" aria-labelledby="rank-title">
+            <section class="card" aria-labelledby="rank-title">
                 <div class="border-b border-slate-200 p-5">
                     <h2 id="rank-title" class="text-base font-bold text-brand-900">Peringkat kepatuhan PT</h2>
                     <p class="mt-0.5 text-sm text-slate-600">Berdasarkan audit terbaru setiap perusahaan.</p>
