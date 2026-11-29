@@ -35,7 +35,12 @@
         {{ $actions ?? '' }}
     </div>
 
-    {{-- Step rail: one ruled strip, the current step marked by a bar along its bottom edge. Counts are plain figures. --}}
+    {{--
+        Step rail: one ruled strip, the current step marked by a bar along its bottom edge.
+        The number beside a label is only ever the step order; a count goes on its own line with its unit
+        ("6 pertanyaan"), so the two numbers are never read as the same thing (client feedback 2026-11-29).
+        Labels share one top line whether or not a step has a count.
+    --}}
     <nav class="card relative mt-5 overflow-x-auto [scrollbar-width:thin]" aria-label="Tahapan audit"
          x-data x-init="const step = $el.querySelector('[aria-current=step]'); if (step && $el.scrollWidth > $el.clientWidth) { $el.scrollLeft = step.offsetLeft - ($el.clientWidth - step.offsetWidth) / 2 }">
         <ol class="flex min-w-max divide-x divide-slate-200">
@@ -48,24 +53,25 @@
                 <li class="flex-1">
                     <a href="{{ route($step['route'], $audit) }}" wire:navigate
                        @if ($isCurrent) aria-current="step" @endif
-                       @if ($count !== null) title="{{ $count }} {{ $step['unit'] }}" @endif
                        @class([
-                           'group relative flex min-h-12 items-center justify-center gap-2 px-4 text-sm whitespace-nowrap transition-colors',
+                           'group relative flex min-h-15 flex-col items-center px-4 pt-2.5 pb-3 text-sm whitespace-nowrap transition-colors',
                            'font-bold text-brand-900' => $isCurrent,
                            'font-semibold text-slate-600 hover:bg-slate-50 hover:text-brand-900' => ! $isCurrent,
                        ])>
-                        <span @class([
-                            'text-xs font-bold tabular-nums',
-                            'text-brand-700' => $isCurrent,
-                            'text-slate-500 group-hover:text-brand-700' => ! $isCurrent,
-                        ])>{{ $step['number'] }}</span>
-                        <span>{{ $step['label'] }}</span>
-                        @if ($count !== null)
+                        <span class="flex items-baseline gap-1.5">
                             <span @class([
                                 'text-xs font-bold tabular-nums',
-                                'text-red-700' => $hasFindings,
-                                'text-slate-500' => ! $hasFindings,
-                            ])>{{ $count }}<span class="sr-only"> {{ $step['unit'] }}</span></span>
+                                'text-brand-700' => $isCurrent,
+                                'text-slate-500 group-hover:text-brand-700' => ! $isCurrent,
+                            ])>{{ $step['number'] }}.</span>
+                            <span>{{ $step['label'] }}</span>
+                        </span>
+                        @if ($count !== null)
+                            <span @class([
+                                'mt-0.5 text-xs tabular-nums',
+                                'font-semibold text-red-700' => $hasFindings,
+                                'font-medium text-slate-600' => ! $hasFindings,
+                            ])>{{ $count }} {{ $step['unit'] }}</span>
                         @endif
                         @if ($isCurrent)
                             <span class="absolute inset-x-0 bottom-0 h-[3px] bg-brand-900" aria-hidden="true"></span>
