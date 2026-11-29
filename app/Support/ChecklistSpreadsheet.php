@@ -11,21 +11,21 @@ use Spatie\SimpleExcel\SimpleExcelReader;
 use Spatie\SimpleExcel\SimpleExcelWriter;
 
 /**
- * Checklist import/export as Excel (.xlsx) in the column layout of the reference template:
- * No | Pertanyaan / Poin Pemeriksaan | Catatan / Bukti Objektif | Hasil Pemeriksaan | Kategori
+ * Checklist import/export as Excel (.xlsx). Checklist Audit is about the questions only (client request),
+ * so the template and the export have two columns: No | Pertanyaan / Poin Pemeriksaan.
+ * Import still reads the older five-column layout (Catatan, Hasil, Kategori after the question), so files
+ * made before that change keep their notes and results.
  */
 final class ChecklistSpreadsheet
 {
     public const HEADER = [
         'No',
         'Pertanyaan / Poin Pemeriksaan',
-        'Catatan / Bukti Objektif',
-        'Hasil Pemeriksaan (SESUAI / TIDAK SESUAI)',
-        'Kategori (Major / Minor / Observasi)',
     ];
 
     /**
-     * Reads an .xlsx file. Columns are read by position (No, Pertanyaan, Catatan, Hasil, Kategori), so header text may differ.
+     * Reads an .xlsx file. Columns are read by position (No, Pertanyaan, then the optional Catatan, Hasil, Kategori),
+     * so header text may differ.
      *
      * @return list<array{question: string, evidence: ?string, result: ?CheckResult, severity: ?FindingSeverity}>
      */
@@ -65,13 +65,7 @@ final class ChecklistSpreadsheet
         return $department->items
             ->filter(fn (ChecklistItem $item): bool => $item->hasQuestion())
             ->values()
-            ->map(fn (ChecklistItem $item, int $index): array => [
-                $index + 1,
-                (string) $item->question,
-                (string) $item->evidence,
-                $item->result ? Str::upper($item->result->label()) : '',
-                $item->result === CheckResult::TidakSesuai ? $item->findingSeverity()->label() : '',
-            ])
+            ->map(fn (ChecklistItem $item, int $index): array => [$index + 1, (string) $item->question])
             ->all();
     }
 

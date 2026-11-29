@@ -97,7 +97,7 @@
                 {{-- Kop: like x-audit.doc-header, the CAR number and logo boxes are as tall as the title block. --}}
                 <div class="flex flex-col-reverse gap-4 border-b-2 border-brand-900 pb-5 sm:flex-row sm:items-stretch sm:justify-between">
                     <div class="min-w-0">
-                        <h3 class="text-lg leading-tight font-extrabold text-brand-900 uppercase sm:text-xl">Dokumen tindakan korektif &amp; pencegahan</h3>
+                        <h3 class="text-lg leading-tight font-extrabold text-brand-900 uppercase sm:text-xl">Dokumen tindakan korektif &amp; perbaikan</h3>
                         <x-audit.meta-list class="mt-2" :items="[
                             'Client' => $audit->company->name,
                             'No. audit' => $audit->audit_number ?: '-',
@@ -136,7 +136,10 @@
                     </section>
 
                     <section class="overflow-hidden rounded-xl ring-1 ring-slate-300">
-                        <h4 class="bg-slate-100 px-4 py-2.5 text-xs font-extrabold tracking-wide text-brand-900 uppercase"><label for="rc-{{ $item->id }}">B. Analisis akar masalah (root cause)</label></h4>
+                        <div class="bg-slate-100 px-4 py-2.5">
+                            <h4 class="text-xs font-extrabold tracking-wide text-brand-900 uppercase"><label for="rc-{{ $item->id }}">B. Analisis akar masalah</label></h4>
+                            <p class="mt-0.5 text-xs font-medium text-slate-600">Root cause analysis</p>
+                        </div>
                         <div class="p-4">
                             <textarea id="rc-{{ $item->id }}" rows="3" wire:model.live.blur="{{ $key }}.root_cause" class="field" placeholder="Jelaskan penyebab utama ketidaksesuaian"></textarea>
                             @error("{$key}.root_cause") <p class="field-error">{{ $message }}</p> @enderror
@@ -146,7 +149,7 @@
                     {{-- "prevention" is the database column of section D, which the client renamed to Tindakan perbaikan. --}}
                     @foreach ([
                         ['prefix' => 'correction', 'letter' => 'C', 'title' => 'Tindakan koreksi', 'hint' => 'Penanganan langsung atas temuan', 'placeholder' => 'Tuliskan penanganan segera atas temuan ini'],
-                        ['prefix' => 'prevention', 'letter' => 'D', 'title' => 'Tindakan perbaikan', 'hint' => 'Mencegah temuan serupa terulang', 'placeholder' => 'Tuliskan langkah perbaikan agar masalah serupa tidak terulang'],
+                        ['prefix' => 'prevention', 'letter' => 'D', 'title' => 'Tindakan perbaikan', 'hint' => 'Mengatasi akar masalah agar tidak terulang', 'placeholder' => 'Tuliskan langkah perbaikan agar masalah serupa tidak terulang'],
                     ] as $section)
                         <section class="overflow-hidden rounded-xl ring-1 ring-slate-300">
                             {{-- The hint gets its own line under the title instead of trailing beside it. --}}

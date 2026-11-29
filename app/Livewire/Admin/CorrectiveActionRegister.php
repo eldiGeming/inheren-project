@@ -17,7 +17,7 @@ use Livewire\Component;
  * Admin register of every CAR, grouped per company (PT), with read and delete.
  * Deleting a CAR follows the reference prototype: the CAR is removed and the finding is marked "Sesuai".
  */
-#[Title('Dokumen CAR per PT')]
+#[Title('CAR')]
 class CorrectiveActionRegister extends Component
 {
     #[Url(as: 'pt', except: null)]

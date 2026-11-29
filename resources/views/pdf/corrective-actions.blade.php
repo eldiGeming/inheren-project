@@ -11,7 +11,7 @@
 
         @include('pdf.partials.kop', [
             'kicker' => 'Corrective Action Request (CAR)',
-            'title' => 'Dokumen Tindakan Korektif & Pencegahan',
+            'title' => 'Dokumen Tindakan Korektif & Perbaikan',
             'meta' => [
                 'Client' => $audit->company->name,
                 'No. audit' => $audit->audit_number ?: '-',
@@ -42,14 +42,14 @@
         </div>
 
         <div class="section">
-            <div class="section-title">B. Analisis akar masalah (root cause analysis)</div>
+            <div class="section-title">B. Analisis akar masalah<div class="section-hint">Root cause analysis</div></div>
             <div class="section-body pre" style="min-height: 34px;">{{ $action?->root_cause ?: '-' }}</div>
         </div>
 
         {{-- The hint sits on its own line under the section title, never trailing beside it. --}}
         @foreach ([
             ['C. Tindakan koreksi', 'Penanganan langsung atas temuan', $action?->correction, $action?->correction_pic, $action?->correction_due_date],
-            ['D. Tindakan perbaikan', 'Mencegah temuan serupa terulang', $action?->prevention, $action?->prevention_pic, $action?->prevention_due_date],
+            ['D. Tindakan perbaikan', 'Mengatasi akar masalah agar tidak terulang', $action?->prevention, $action?->prevention_pic, $action?->prevention_due_date],
         ] as [$heading, $hint, $text, $pic, $due])
             <div class="section">
                 <div class="section-title">{{ $heading }}<div class="section-hint">{{ $hint }}</div></div>
@@ -86,7 +86,7 @@
     @empty
         @include('pdf.partials.kop', [
             'kicker' => 'Corrective Action Request (CAR)',
-            'title' => 'Dokumen Tindakan Korektif & Pencegahan',
+            'title' => 'Dokumen Tindakan Korektif & Perbaikan',
             'meta' => ['Client' => $audit->company->name],
             'logo' => $logo,
         ])

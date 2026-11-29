@@ -58,6 +58,7 @@
         .section-body { padding: 6px 7px; }
         .pre { white-space: pre-line; }
         .heading { font-size: 9.5pt; font-weight: bold; color: #0f294a; text-transform: uppercase; margin: 12px 0 5px; }
+        .heading-sub { font-size: 8pt; color: #475569; margin: -2px 0 5px 23px; }
         .num { background: #0f294a; color: #fff; font-size: 8pt; font-weight: bold; padding: 1px 6px; margin-right: 5px; }
         .signatures { width: 100%; margin-top: 24px; page-break-inside: avoid; }
         .signatures td { width: 50%; text-align: center; vertical-align: top; font-size: 8.4pt; }

@@ -17,10 +17,12 @@
         'Criteria acuan' => $criteria,
     ]])
 
-    <div class="heading"><span class="num">I</span> Rekapitulasi hasil audit seluruh departemen <span class="muted" style="text-transform: none; font-weight: normal;">(kepatuhan keseluruhan {{ $totals['compliance'] }}%)</span></div>
+    <div class="heading"><span class="num">I</span> Rekapitulasi hasil audit seluruh departemen</div>
+    <div class="heading-sub">Kepatuhan keseluruhan {{ $totals['compliance'] }}%</div>
     @include('pdf.partials.recap-table', ['noteHeading' => 'Catatan departemen'])
 
-    <div class="heading"><span class="num">II</span> Daftar CAR &amp; rencana tindakan ({{ $findings->count() }})</div>
+    <div class="heading"><span class="num">II</span> Daftar CAR &amp; rencana tindakan</div>
+    <div class="heading-sub">{{ $findings->count() }} CAR tercatat</div>
     @forelse ($findings as $finding)
         @php
             $item = $finding['item'];

@@ -27,12 +27,13 @@
 
         {{-- I. Recap --}}
         <section aria-labelledby="sec-1">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            {{-- The figure under each heading sits on its own line, aligned with the heading text. --}}
+            <div>
                 <h3 id="sec-1" class="flex items-baseline gap-2.5 text-base font-extrabold text-brand-900">
                     <span class="w-6 shrink-0 text-slate-500">I.</span>
                     Rekapitulasi hasil audit seluruh departemen
                 </h3>
-                <p class="flex items-center gap-2 pl-8 text-sm font-semibold text-slate-600 sm:pl-0">
+                <p class="mt-1 flex items-center gap-2 pl-8.5 text-sm font-semibold text-slate-600">
                     Kepatuhan keseluruhan
                     <x-compliance :value="$totals['compliance']" :empty="$totals['total'] === 0" />
                 </p>
@@ -91,12 +92,12 @@
 
         {{-- II. CAR --}}
         <section aria-labelledby="sec-2">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
                 <h3 id="sec-2" class="flex items-baseline gap-2.5 text-base font-extrabold text-brand-900">
                     <span class="w-6 shrink-0 text-slate-500">II.</span>
                     Daftar CAR &amp; rencana tindakan
                 </h3>
-                <p @class(['pl-8 text-sm font-semibold tabular-nums sm:pl-0', 'text-red-700' => $findings->isNotEmpty(), 'text-slate-500' => $findings->isEmpty()])>{{ $findings->count() }} CAR tercatat</p>
+                <p @class(['mt-1 pl-8.5 text-sm font-semibold tabular-nums', 'text-red-700' => $findings->isNotEmpty(), 'text-slate-600' => $findings->isEmpty()])>{{ $findings->count() }} CAR tercatat</p>
             </div>
             <div class="mt-3 space-y-4">
                 @forelse ($findings as $finding)

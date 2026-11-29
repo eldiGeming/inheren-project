@@ -96,7 +96,7 @@
                 @error('importFile') <p class="field-error">{{ $message }}</p> @enderror
 
                 <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                    <p class="text-xs font-semibold text-slate-600">Export daftar item departemen ini</p>
+                    <p class="text-xs font-semibold text-slate-600">Export daftar pertanyaan departemen ini</p>
                     <a href="{{ route('audit.audits.checklist.export', [$audit, $department]) }}" class="btn btn-sm btn-secondary">
                         <x-icon name="file-xls" class="size-4 text-emerald-700" />
                         Export Excel

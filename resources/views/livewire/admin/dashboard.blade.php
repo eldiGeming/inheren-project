@@ -24,7 +24,7 @@
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 id="progress-title" class="text-base font-bold text-brand-900">Status tindak lanjut CAR</h2>
                     <a href="{{ route('audit.admin.cars') }}" wire:navigate class="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
-                        Dokumen CAR per PT <x-icon name="arrow-right" class="size-4" />
+                        Lihat semua CAR <x-icon name="arrow-right" class="size-4" />
                     </a>
                 </div>
 

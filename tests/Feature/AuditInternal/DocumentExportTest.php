@@ -74,7 +74,7 @@ class DocumentExportTest extends AuditInternalTestCase
     }
 
     #[Test]
-    public function the_checklist_exports_as_xlsx_that_imports_back_unchanged(): void
+    public function the_checklist_exports_only_its_questions_as_xlsx_that_imports_back(): void
     {
         $response = $this->actingAs($this->audit->user)
             ->get(route('audit.audits.checklist.export', [$this->audit, $this->department]))
@@ -85,7 +85,8 @@ class DocumentExportTest extends AuditInternalTestCase
 
         $this->assertCount(2, $rows);
         $this->assertSame('Apakah SOP tersedia?', $rows[0]['question']);
-        $this->assertSame(CheckResult::Sesuai, $rows[0]['result']);
+        $this->assertNull($rows[0]['result']);
+        $this->assertNull($rows[0]['evidence']);
     }
 
     #[Test]

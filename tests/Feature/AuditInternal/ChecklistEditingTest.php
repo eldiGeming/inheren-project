@@ -141,7 +141,7 @@ class ChecklistEditingTest extends AuditInternalTestCase
     }
 
     #[Test]
-    public function an_xlsx_template_imports_questions_results_and_categories(): void
+    public function an_older_five_column_xlsx_still_imports_results_and_categories(): void
     {
         $path = ChecklistSpreadsheet::writeTemporary([
             [1, 'Apakah SOP tersedia?', 'SOP terpasang', 'SESUAI', ''],

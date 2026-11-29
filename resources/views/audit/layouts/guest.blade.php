@@ -30,7 +30,7 @@
                     @foreach ([
                         ['icon' => 'list-checks', 'title' => 'Checklist & jadwal audit', 'body' => 'Susun daftar periksa per departemen, lengkap dengan import dan export Excel.'],
                         ['icon' => 'chart-bar', 'title' => 'Rekap kepatuhan otomatis', 'body' => 'Persentase kesesuaian dan jumlah temuan dihitung langsung dari hasil pemeriksaan.'],
-                        ['icon' => 'warning-octagon', 'title' => 'Pelacakan CAR', 'body' => 'Setiap temuan Tidak Sesuai menjadi dokumen tindakan korektif dan pencegahan.'],
+                        ['icon' => 'warning-octagon', 'title' => 'Pelacakan CAR', 'body' => 'Setiap temuan Tidak Sesuai menjadi dokumen tindakan korektif dan perbaikan.'],
                     ] as $feature)
                         <li class="group flex items-start gap-3.5 py-3.5">
                             <x-icon :name="$feature['icon']" class="mt-0.5 size-6 shrink-0 text-brand-200 transition-transform duration-300 group-hover:-rotate-6" />
